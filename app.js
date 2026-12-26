@@ -2441,3 +2441,43 @@ window.pantryCheck = () => METABOLIC_RECIPES.flatMap(r => parts(r).filter(p => !
 })();
 
 METABOLIC_RECIPES.push(...[{"id": "y0", "meal": "colazione", "title": "Latte e pane integrale tostato", "minutes": 5, "ingredients": "150 g latte parzialmente scremato, 60 g pane integrale.", "steps": "Scalda il latte. Tosta il pane e servilo a fianco.", "portion": "1 persona", "metabolicNote": ""}, {"id": "y1", "meal": "cena", "title": "Sarde al forno con pomodorini", "minutes": 25, "ingredients": "200 g sarde pulite, 150 g pomodorini, 50 g pane, 2 cucchiaini olio EVO (10 g), prezzemolo.", "steps": "Disponi sarde e pomodorini in teglia con prezzemolo. Cuoci a 190 gradi per 15 minuti, finché il pesce è cotto al centro. Aggiungi l’olio e servi con il pane.", "portion": "1 persona", "metabolicNote": ""}, {"id": "y2", "meal": "cena", "title": "Alici in padella con finocchi", "minutes": 20, "ingredients": "200 g alici pulite, 200 g finocchi, 50 g pane, 2 cucchiaini olio EVO (10 g), limone.", "steps": "Stufa i finocchi a fette con poca acqua. Aggiungi le alici e cuoci coperto finché sono cotte al centro. Condisci con olio e limone e servi con il pane.", "portion": "1 persona", "metabolicNote": ""}, {"id": "y3", "meal": "cena", "title": "Orata al forno con zucchine", "minutes": 30, "ingredients": "200 g filetto di orata, 200 g zucchine, 50 g pane, 2 cucchiaini olio EVO (10 g), rosmarino.", "steps": "Metti zucchine a rondelle e orata in teglia. Cuoci a 190 gradi per 20 minuti, finché il pesce è cotto. Aggiungi l’olio e servi con il pane.", "portion": "1 persona", "metabolicNote": ""}]);
+
+/* Reparti: prima conta il nome del prodotto; la scelta fatta a mano vince sempre */
+(function () {
+const CONS = "Conserve e Piatti pronti", FISH = "Pesce e prodotti ittici", SEAS = "Condimenti, Oli e Spezie";
+function byName(name) {
+const n = String(name || "").toLowerCase().trim();
+if (/^(panettone|pandoro)|fiocchi (di |d.)?avena|m(ue|ü)sli|corn ?flakes/.test(n)) return "Dolci, Snack e Colazione";
+if (/\blatte (di |d.)?(avena|soia|mandorla|riso|cocco)|avena.*bevanda|bevanda (di |a |alla |all.)?(avena|soia|mandorla|riso)/.test(n)) return "Alternative vegetali";
+if (/cr[eê]pes/.test(n)) return CONS;
+if (/^(olio|aceto|sale|senape|maionese)\b/.test(n)) return SEAS;
+if (/^(pasta|spaghett|penne|fusilli)/.test(n)) return "Pasta, pane e derivati";
+if (/\b(passata|pelati|sugo|pesto|concentrato)\b|\bpolpa (finissima|fine|di pomodor|pronta)/.test(n)) return CONS;
+if (/\b(sardin[ae]|sarde|tonno|sgombr[oi]|alici|acciugh[ae]|salmone|merluzzo|nasello|orata|branzino|gamber[oi]|vongole|cozze|seppie|polpo|calamari)\b/.test(n)) return FISH;
+if (/^(pane\b|focaccia\b|crackers\b|grissini\b|taralli\b|schiacciat)/.test(n)) return "Pasta, pane e derivati";
+if (/\bpizza/.test(n)) return "";
+if (/\b(cipollin[ae]|cetriolin[oi]|sottacet|agrodolce|giardiniera|carciof(i|ini) .*(tagliat|spicchi|olio|grigliat)|carciof(i|ini) (tagliat|grigliat)|olive)|\bin aceto\b|sott['’ ]?olio/.test(n)) return CONS;
+return "";
+}
+const fix = item => {
+const manual = genreMap()[item.code];
+if (manual) return manual;
+const named = byName(item.name);
+if (named) return named;
+const fresh = item._freshReference || String(item.code || "").startsWith("FRESH_");
+let g = item.genre;
+if (!fresh) { try { g = autoGenre(hydrateProductState(item.raw, item, item.code)) || g; } catch (e) {} }
+return SECTION_ORDER.includes(g) ? g : /verdur|frutta/i.test(g || "") ? "Frutta e Verdura" : "Altro";
+};
+const base = resolveGenre;
+resolveGenre = p => genreMap()[p?.code] || byName(p?.product_name_it || p?.product_name) || base(p);
+try {
+const old = getArchive();
+if (!localStorage.getItem("spesa_nuova_reparti_v2") && old.length) {
+localStorage.setItem("spesa_nuova_archive_prima_dei_reparti", JSON.stringify(old));
+setArchive(old.map(x => ({ ...x, genre: fix(x) })));
+localStorage.setItem("spesa_nuova_reparti_v2", "1");
+}
+} catch (e) { console.warn(e); }
+window.repartoDaNome = byName;
+})();
