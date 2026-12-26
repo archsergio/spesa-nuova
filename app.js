@@ -2370,3 +2370,90 @@ ${own ? `<p><b>Hai in archivio:</b> ${own}</p>` : ""}
 };
 
 METABOLIC_RECIPES.push(...[{"id": "x0", "meal": "colazione", "title": "Ricotta, pera e noci", "minutes": 5, "ingredients": "100 g ricotta magra, 1 pera piccola (120 g), 2 noci (10 g), cannella.", "steps": "Taglia la pera. Uniscila alla ricotta con le noci spezzate.", "metabolicNote": ""}, {"id": "x1", "meal": "colazione", "title": "Pane di segale con uovo sodo", "minutes": 10, "ingredients": "2 fette di pane di segale (50 g), 1 uovo, 80 g pomodorini, 1 cucchiaino olio EVO (5 g).", "steps": "Rassoda l'uovo per 9 minuti. Affettalo sul pane con i pomodorini e l'olio.", "metabolicNote": ""}, {"id": "x2", "meal": "colazione", "title": "Kefir con avena e mirtilli", "minutes": 3, "ingredients": "150 ml kefir bianco, 30 g fiocchi d'avena, 60 g mirtilli.", "steps": "Versa il kefir in una ciotola. Aggiungi avena e mirtilli.", "metabolicNote": ""}, {"id": "x3", "meal": "pranzo", "title": "Pasta integrale tonno e pomodorini", "minutes": 18, "ingredients": "60 g pasta integrale, 80 g tonno al naturale sgocciolato, 120 g pomodorini, 1 cucchiaio olio EVO (10 g), basilico.", "steps": "Cuoci la pasta al dente. Salta i pomodorini nell'olio. Unisci tonno, pasta e basilico.", "metabolicNote": ""}, {"id": "x4", "meal": "pranzo", "title": "Zuppa di lenticchie e carote", "minutes": 20, "ingredients": "150 g lenticchie cotte, 80 g carote, 50 g sedano, 100 g passata di pomodoro, 1 cucchiaio olio EVO (10 g).", "steps": "Trita carote e sedano. Cuocili 5 minuti nell'olio. Aggiungi passata, lenticchie e poca acqua per 10 minuti.", "metabolicNote": ""}, {"id": "x5", "meal": "pranzo", "title": "Riso venere, gamberi e zucchine", "minutes": 20, "ingredients": "50 g riso venere precotto, 120 g gamberi, 150 g zucchine, 1 cucchiaio olio EVO (10 g), limone.", "steps": "Cuoci il riso. Salta zucchine e gamberi nell'olio. Unisci e aggiungi il limone.", "metabolicNote": ""}, {"id": "x6", "meal": "cena", "title": "Frittata di zucchine", "minutes": 15, "ingredients": "2 uova, 200 g zucchine, 1 cucchiaino olio EVO (5 g), menta.", "steps": "Cuoci le zucchine a rondelle nell'olio. Versa le uova sbattute. Cuoci su entrambi i lati.", "metabolicNote": ""}, {"id": "x7", "meal": "cena", "title": "Sgombro, finocchi e arancia", "minutes": 10, "ingredients": "100 g sgombro al naturale, 200 g finocchi, 80 g arancia, 1 cucchiaio olio EVO (10 g).", "steps": "Affetta finocchi e arancia. Aggiungi lo sgombro e condisci.", "metabolicNote": ""}, {"id": "x8", "meal": "cena", "title": "Salmone al forno con broccoli", "minutes": 20, "ingredients": "120 g filetto di salmone, 200 g broccoli, limone, pepe.", "steps": "Metti tutto in teglia. Cuoci a 200 gradi per 15 minuti.", "metabolicNote": ""}, {"id": "x9", "meal": "torte_salate", "title": "Muffin salati uova e spinaci", "minutes": 25, "ingredients": "2 uova, 100 g spinaci, 40 g ricotta magra, noce moscata.", "steps": "Strizza gli spinaci cotti. Mescola tutto. Cuoci negli stampini a 180 gradi per 18 minuti.", "metabolicNote": ""}, {"id": "x10", "meal": "torte_salate", "title": "Tortino di broccoli e ceci", "minutes": 30, "ingredients": "150 g broccoli lessati, 60 g ceci cotti, 1 uovo, 1 cucchiaino olio EVO (5 g).", "steps": "Schiaccia broccoli e ceci. Aggiungi l'uovo. Inforna a 190 gradi per 20 minuti.", "metabolicNote": ""}, {"id": "x11", "meal": "torte_salate", "title": "Frittata al forno con funghi e porri", "minutes": 30, "ingredients": "2 uova, 100 g funghi, 80 g porri, 1 cucchiaino olio EVO (5 g).", "steps": "Stufa porri e funghi nell'olio. Unisci le uova. Inforna a 180 gradi per 15 minuti.", "metabolicNote": ""}, {"id": "x12", "meal": "hummus", "title": "Hummus di lenticchie e curcuma", "minutes": 8, "ingredients": "110 g lenticchie cotte, 10 g tahina, limone, curcuma, 150 g carote.", "steps": "Frulla lenticchie, tahina, limone e curcuma. Servi con le carote a bastoncini.", "metabolicNote": ""}, {"id": "x13", "meal": "hummus", "title": "Hummus di cannellini e rosmarino", "minutes": 8, "ingredients": "110 g fagioli cannellini cotti, 1 cucchiaino olio EVO (5 g), limone, rosmarino, 150 g finocchi.", "steps": "Frulla i fagioli con olio, limone e rosmarino. Servi con i finocchi.", "metabolicNote": ""}, {"id": "x14", "meal": "hummus", "title": "Hummus di piselli e menta", "minutes": 10, "ingredients": "110 g piselli cotti, 8 g tahina, menta, limone, 150 g sedano.", "steps": "Frulla piselli, tahina, menta e limone. Servi con il sedano.", "metabolicNote": ""}, {"id": "x15", "meal": "insalata_pollo", "title": "Pollo, mela e sedano", "minutes": 12, "ingredients": "110 g petto di pollo cotto, 80 g mela, 80 g sedano, 40 g yogurt greco bianco.", "steps": "Taglia tutto a cubetti. Condisci con lo yogurt.", "metabolicNote": ""}, {"id": "x16", "meal": "insalata_pollo", "title": "Pollo e fagiolini", "minutes": 15, "ingredients": "110 g petto di pollo cotto, 180 g fagiolini, 1 cucchiaio olio EVO (10 g), limone.", "steps": "Lessa i fagiolini. Unisci il pollo a strisce e condisci.", "metabolicNote": ""}, {"id": "x17", "meal": "pizza", "title": "Piadina integrale al pomodoro e rucola", "minutes": 8, "ingredients": "1 piadina integrale piccola (60 g), 60 g passata di pomodoro, 50 g mozzarella light, rucola.", "steps": "Spalma la passata e aggiungi la mozzarella. Scalda in padella coperta. Completa con la rucola.", "metabolicNote": ""}, {"id": "x18", "meal": "pizza", "title": "Pizzette di melanzane", "minutes": 20, "ingredients": "200 g melanzane, 60 g passata di pomodoro, 50 g mozzarella light, origano.", "steps": "Griglia le fette di melanzana. Aggiungi passata e mozzarella. Inforna 8 minuti a 200 gradi.", "metabolicNote": ""}, {"id": "x19", "meal": "cous_cous_verdure", "title": "Cous cous con pomodori e cetrioli", "minutes": 10, "ingredients": "45 g cous cous integrale, 120 g pomodorini, 100 g cetrioli, 1 cucchiaio olio EVO (10 g), menta.", "steps": "Gonfia il cous cous con acqua calda. Aggiungi le verdure e l'olio.", "metabolicNote": ""}, {"id": "x20", "meal": "cous_cous_verdure", "title": "Cous cous con zucca e ceci", "minutes": 20, "ingredients": "40 g cous cous integrale, 150 g zucca, 60 g ceci cotti, 1 cucchiaio olio EVO (10 g), rosmarino.", "steps": "Cuoci la zucca a cubetti. Prepara il cous cous. Unisci con ceci e olio.", "metabolicNote": ""}, {"id": "x21", "meal": "straccetti_pollo", "title": "Straccetti con peperoni", "minutes": 18, "ingredients": "130 g straccetti di pollo, 180 g peperoni, 1 cucchiaio olio EVO (10 g), origano.", "steps": "Cuoci i peperoni nell'olio. Aggiungi il pollo e cuocilo bene.", "metabolicNote": ""}, {"id": "x22", "meal": "straccetti_pollo", "title": "Straccetti con pomodorini e olive", "minutes": 15, "ingredients": "130 g straccetti di pollo, 150 g pomodorini, 4 olive taggiasche, 1 cucchiaino olio EVO (5 g).", "steps": "Rosola il pollo. Aggiungi pomodorini e olive. Cuoci 8 minuti.", "metabolicNote": ""}, {"id": "x23", "meal": "dolci", "title": "Fragole con ricotta e cacao", "minutes": 5, "ingredients": "100 g fragole, 80 g ricotta magra, 1 cucchiaino cacao amaro.", "steps": "Mescola ricotta e cacao. Servi con le fragole.", "metabolicNote": ""}, {"id": "x24", "meal": "dolci", "title": "Pera cotta con yogurt", "minutes": 15, "ingredients": "1 pera piccola (120 g), 80 g yogurt greco bianco, cannella.", "steps": "Cuoci la pera a spicchi con poca acqua. Servi con yogurt e cannella.", "metabolicNote": ""}]);
+
+/* Il mio schema: quantità dallo schema di diabetologia (1600 kcal, con spuntini) */
+(function () {
+const FRUIT = "Frutta fresca (mela, pera, arancia, pesca, albicocche, prugne):150|Banana, cachi o mandarini:100|Uva, fichi o melograno:100|Anguria o melone:400|Spremuta d’arancia:160:ml|Crackers o fette biscottate:20";
+const VEG = "Verdura di stagione:0";
+const OIL = "Olio extravergine d’oliva:10";
+/* [pasto, voce, alternative, rotazione iniziale] */
+const SLOTS = [
+["Colazione", "Latte o yogurt", "Latte parzialmente scremato:150|Yogurt magro:125", [0,1]],
+["Colazione", "Cereali", "Pane comune:50|Pane integrale:60|Cereali (cornflakes):40|Crackers o grissini:35|Fette biscottate:35", [1,4]],
+["Spuntino mattutino", "Frutta", FRUIT, [0,1,0]],
+["Pranzo", "Primo", "Pasta o riso:80|Pasta o riso integrale:80|Orzo o farro:80|Cous cous:200|Farina di mais (polenta):70|Gnocchi:190|Patate:300|Pane comune:90", [1,2,1,6]],
+["Pranzo", "Secondo", "Carne magra, meglio bianca:120|Pesce, crostacei o molluschi:200|Legumi freschi:200|Legumi secchi:50", [0,1,2]],
+["Pranzo", "Verdura", VEG, [0]],
+["Pranzo", "Pane", "Pane comune:25|Pane integrale:30|Patate:80|Crackers o grissini:15|Pasta o riso:20|Pasta o riso integrale:20", [1]],
+["Pranzo", "Olio", OIL, [0]],
+["Pranzo", "Parmigiano", "Parmigiano:5", [0]],
+["Spuntino pomeridiano", "Frutta", FRUIT, [1,0,0]],
+["Cena", "Piatto in brodo", "Pasta o riso:30|Pane comune:35", [0]],
+["Cena", "Secondo", "Prosciutto crudo sgrassato:80|Carne bianca magra:120|Pesce, crostacei o molluschi:200|Formaggio fresco:130|Formaggio stagionato:80|Bresaola:80|Speck sgrassato:60|Tonno al naturale:150|Tonno sott’olio sgocciolato:90|2 uova cotte:120", [2,9,3,1,2,7,0]],
+["Cena", "Verdura", VEG, [0]],
+["Cena", "Pane", "Pane comune:50|Pane integrale:60|Patate:170|Crackers o grissini:35|Pasta o riso:40|Pasta o riso integrale:40", [1]],
+["Cena", "Olio", OIL, [0]],
+["Spuntino serale", "Frutta", FRUIT, [0,0,1]]
+].map(([meal, label, list, rot]) => ({ meal, label, rot, options: list.split("|").map(o => { const [name, qty, unit] = o.split(":"); return { name, qty: Number(qty), unit: unit || "g" }; }) }));
+const DAYS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+const PLAN = "spesa_nuova_plan_v1", SHOP = "spesa_nuova_shop_v1";
+const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alert("Salvataggio non riuscito."); } };
+let day = (new Date().getDay() + 6) % 7;
+const pick = (plan, d, i) => plan[d + "_" + i] ?? SLOTS[i].rot[d % SLOTS[i].rot.length];
+const fmt = o => o.qty ? `${o.qty} ${o.unit}` : "a piacere";
+function bestProduct(name, greens) {
+const words = name.toLowerCase().replace(/\(.*?\)/g, "").split(/[ ,]+/).filter(w => w.length > 3 && !["fresca","fresco","freschi","secchi","magra","magro","meglio","comune","bianca","cotte"].includes(w));
+const first = words[0];
+if (!first) return "";
+const hit = greens.find(x => (x.item.name || "").toLowerCase().includes(first.slice(0, -1)));
+return hit ? `${hit.item.name}${hit.item.store ? " (" + hit.item.store + ")" : ""}` : "";
+}
+const box = document.createElement("div");
+box.style.cssText = "position:fixed;inset:0;z-index:999;background:#f3f7f4;color:#16231c;overflow:auto;padding:14px;display:none";
+document.body.appendChild(box);
+function render() {
+const plan = read(PLAN), done = read(SHOP);
+let meal = "";
+const rows = SLOTS.map((s, i) => {
+const head = s.meal !== meal ? `<h3>${meal = s.meal}</h3>` : "";
+const sel = pick(plan, day, i);
+return `${head}<label style="display:block;margin:6px 0">${s.label}<select data-slot="${i}" style="width:100%">${s.options.map((o, n) => `<option value="${n}"${n === sel ? " selected" : ""}>${esc(o.name)}: ${fmt(o)}</option>`).join("")}</select></label>`;
+}).join("");
+const total = new Map();
+DAYS.forEach((_, d) => SLOTS.forEach((s, i) => {
+const o = s.options[pick(plan, d, i)];
+const t = total.get(o.name) || { qty: 0, unit: o.unit };
+t.qty += o.qty;
+total.set(o.name, t);
+}));
+const greens = sortByChoice(getArchive().map(item => ({ item, ev: evaluateProduct(hydrateProductState(item.raw, item, item.code), item.portion || 100) }))).filter(x => x.ev.rankColor === "green");
+const shop = [...total].sort((a, b) => a[0].localeCompare(b[0])).map(([name, t]) => {
+const own = bestProduct(name, greens);
+return `<label style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #ccd"><input type="checkbox" data-buy="${esc(name)}"${done[name] ? " checked" : ""} style="width:22px;height:22px;flex:none"><span style="${done[name] ? "text-decoration:line-through" : ""}"><b>${esc(name)}</b>: ${t.qty ? t.qty + " " + t.unit + " in 7 giorni" : "a piacere"}${own ? `<br><small>Dal tuo archivio: ${esc(own)}</small>` : ""}</span></label>`;
+}).join("");
+box.innerHTML = `<button type="button" data-close>Chiudi</button><h2>Il mio schema</h2>
+<div style="display:flex;gap:4px;flex-wrap:wrap">${DAYS.map((d, n) => `<button type="button" data-day="${n}" style="${n === day ? "font-weight:bold;outline:3px solid #176b55" : ""}">${d}</button>`).join("")}</div>
+${rows}<h2>Lista della spesa</h2>${shop}<p><button type="button" data-reset>Togli tutte le spunte</button></p>`;
+}
+box.onclick = e => {
+const t = e.target;
+if (t.dataset.close !== undefined) box.style.display = "none";
+if (t.dataset.day !== undefined) { day = Number(t.dataset.day); render(); }
+if (t.dataset.reset !== undefined) { write(SHOP, {}); render(); }
+};
+box.onchange = e => {
+const t = e.target, top = box.scrollTop;
+if (t.dataset.slot !== undefined) { const p = read(PLAN); p[day + "_" + t.dataset.slot] = Number(t.value); write(PLAN, p); }
+if (t.dataset.buy !== undefined) { const s = read(SHOP); s[t.dataset.buy] = t.checked; write(SHOP, s); }
+render();
+box.scrollTop = top;
+};
+const open = document.createElement("button");
+open.type = "button";
+open.id = "openPlan";
+open.textContent = "🗓️ Il mio schema e la spesa";
+open.style.cssText = "display:block;width:100%;margin:8px 0;padding:12px;font-weight:bold";
+open.onclick = () => { render(); box.style.display = "block"; };
+(document.querySelector("h1")?.parentElement || document.body).appendChild(open);
+})();
