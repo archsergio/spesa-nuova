@@ -2390,8 +2390,8 @@ const KEY = "spesa_nuova_pantry_v2";
 /* "Nome:espressione"; senza espressione vale il nome */
 const GROUPS = {
 "Dispensa": "Pasta|pasta(?! sfoglia)|Riso|Cous cous|Fiocchi o farina d’avena:avena|Pane di segale o integrale:\\bpane\\b|Farina di ceci:farina di ceci|Ceci|Lenticchie|Cannellini|Piselli|Tonno|Sgombro|Passata di pomodoro:passata|Olive|Olio extravergine:\\bolio|Cacao amaro:cacao|Tahina|Noci:\\bnoc[ei]\\b|Mandorle|Nocciole",
-"Frigorifero": "Yogurt:yogurt|Kefir|Bevanda vegetale|Ricotta|Mozzarella:mozzarella|fiordilatte|Uova:\\buov[ao]|albume|Tofu|Impasto, base o piadina integrale:impasto|base integrale|piadina|Pasta sfoglia o brisée:sfoglia|brisée",
-"Carne e pesce": "Pollo:pollo|Merluzzo|Salmone|Gamberi:gamber",
+"Frigorifero": "Latte:\\blatte\\b|Yogurt:yogurt|Kefir|Bevanda vegetale|Ricotta|Mozzarella:mozzarella|fiordilatte|Uova:\\buov[ao]|albume|Tofu|Impasto, base o piadina integrale:impasto|base integrale|piadina|Pasta sfoglia o brisée:sfoglia|brisée",
+"Carne e pesce": "Pollo:pollo|Merluzzo|Salmone|Gamberi:gamber|Sarde:\\bsard[ae]\\b|Alici:\\balic[ie]\\b|Nasello|Orata|Branzino",
 "Frutta e verdura": "Pomodorini:pomodor[io]|Zucchine:zucchin|Carote:carot|Sedano|Finocchi:finocch|Broccoli|Spinaci|Rucola|Lattuga|Peperoni|Melanzane|Cavolfiore|Zucca:\\bzucca\\b|Funghi|Porri:\\bporr[io]\\b|Fagiolini|Cetrioli|Avocado|Verdure miste:misto verdure|Mele:\\bmel[ae]\\b|Pere:\\bper[ae]\\b|Fragole:fragol|Mirtilli|Lamponi|Arance:aranci"
 };
 const ITEMS = [];
@@ -2439,3 +2439,5 @@ return { card, n: missing.length };
 };
 window.pantryCheck = () => METABOLIC_RECIPES.flatMap(r => parts(r).filter(p => !ITEMS.some(x => x.re.test(p))));
 })();
+
+METABOLIC_RECIPES.push(...[{"id": "y0", "meal": "colazione", "title": "Latte e pane integrale tostato", "minutes": 5, "ingredients": "150 g latte parzialmente scremato, 60 g pane integrale.", "steps": "Scalda il latte. Tosta il pane e servilo a fianco.", "portion": "1 persona", "metabolicNote": ""}, {"id": "y1", "meal": "cena", "title": "Sarde al forno con pomodorini", "minutes": 25, "ingredients": "200 g sarde pulite, 150 g pomodorini, 50 g pane, 2 cucchiaini olio EVO (10 g), prezzemolo.", "steps": "Disponi sarde e pomodorini in teglia con prezzemolo. Cuoci a 190 gradi per 15 minuti, finché il pesce è cotto al centro. Aggiungi l’olio e servi con il pane.", "portion": "1 persona", "metabolicNote": ""}, {"id": "y2", "meal": "cena", "title": "Alici in padella con finocchi", "minutes": 20, "ingredients": "200 g alici pulite, 200 g finocchi, 50 g pane, 2 cucchiaini olio EVO (10 g), limone.", "steps": "Stufa i finocchi a fette con poca acqua. Aggiungi le alici e cuoci coperto finché sono cotte al centro. Condisci con olio e limone e servi con il pane.", "portion": "1 persona", "metabolicNote": ""}, {"id": "y3", "meal": "cena", "title": "Orata al forno con zucchine", "minutes": 30, "ingredients": "200 g filetto di orata, 200 g zucchine, 50 g pane, 2 cucchiaini olio EVO (10 g), rosmarino.", "steps": "Metti zucchine a rondelle e orata in teglia. Cuoci a 190 gradi per 20 minuti, finché il pesce è cotto. Aggiungi l’olio e servi con il pane.", "portion": "1 persona", "metabolicNote": ""}]);
