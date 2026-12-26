@@ -2409,19 +2409,54 @@ if (!first) return "";
 const hit = greens.find(x => (x.item.name || "").toLowerCase().includes(first.slice(0, -1)));
 return hit ? `${hit.item.name}${hit.item.store ? " (" + hit.item.store + ")" : ""}` : "";
 }
+let shopOpen = false;
 const box = document.createElement("div");
 box.style.cssText = "position:fixed;inset:0;z-index:999;background:#f3f7f4;color:#16231c;overflow:auto;padding:14px;display:none";
 document.body.appendChild(box);
+const HOW = [
+[/cous cous/i, "Versa acqua bollente sul cous cous, copri 5 minuti e sgrana."],
+[/polenta/i, "Cuoci la farina in acqua secondo i tempi della confezione."],
+[/gnocchi/i, "Lessa gli gnocchi finché salgono a galla."],
+[/patate/i, "Lessa le patate a pezzi per 15 minuti."],
+[/pasta|orzo|farro/i, "Lessa il primo in acqua poco salata, con i tempi della confezione."],
+[/carne/i, "Cuoci la carne in padella antiaderente finché è ben cotta all’interno."],
+[/pesce/i, "Cuoci il pesce coperto, in padella con poca acqua e limone, finché è cotto al centro."],
+[/legumi freschi/i, "Cuoci i legumi in padella con pomodoro e rosmarino finché sono teneri."],
+[/legumi secchi/i, "Ammolla i legumi secchi se la confezione lo chiede, poi lessali bene."],
+[/uova/i, "Rassoda le uova per 9 minuti."]
+];
+const slotsOf = meal => SLOTS.map((s, i) => [s, i]).filter(([s]) => s.meal === meal);
+function mealNow() {
+const h = new Date().getHours();
+return h < 10 ? "Colazione" : h < 12 ? "Spuntino mattutino" : h < 14 ? "Pranzo" : h < 18 ? "Spuntino pomeridiano" : h < 21 ? "Cena" : "Spuntino serale";
+}
+let meal = mealNow();
+function card(plan) {
+const items = slotsOf(meal).map(([s, i]) => s.options[pick(plan, day, i)]);
+const steps = items.map(o => HOW.find(([re]) => re.test(o.name))?.[1]).filter(Boolean);
+if (items.some(o => /Verdura/.test(o.name))) steps.push("Prepara la verdura che hai, cruda o cotta.");
+if (items.some(o => /Olio/.test(o.name))) steps.push("Condisci a crudo con l’olio pesato (2 cucchiaini).");
+return `<div style="background:#fff;border:3px solid #176b55;border-radius:14px;padding:14px;margin:10px 0">
+<select data-meal>${[...new Set(SLOTS.map(s => s.meal))].map(m => `<option${m === meal ? " selected" : ""}>${m}</option>`).join("")}</select>
+<h3>Metti sul tavolo</h3><ul style="font-size:1.15rem">${items.map(o => `<li>${o.qty ? `<b>${o.qty} ${o.unit}</b> ` : ""}${esc(o.name)}</li>`).join("")}</ul>
+${steps.length ? `<h3>Fai così</h3><ol>${steps.map(t => `<li>${t}</li>`).join("")}</ol>` : ""}
+<button type="button" data-other style="width:100%;padding:12px">Non mi va, proponine un altro</button></div>`;
+}
+function other() {
+const plan = read(PLAN);
+slotsOf(meal).forEach(([s, i]) => { if (s.options.length > 1) plan[day + "_" + i] = (pick(plan, day, i) + 1) % s.options.length; });
+write(PLAN, plan);
+}
 function render() {
 const plan = read(PLAN), done = read(SHOP);
-let meal = "";
+let head_ = "";
 const rows = SLOTS.map((s, i) => {
-const head = s.meal !== meal ? `<h3>${meal = s.meal}</h3>` : "";
+const head = s.meal !== head_ ? `<h3>${head_ = s.meal}</h3>` : "";
 const sel = pick(plan, day, i);
 return `${head}<label style="display:block;margin:6px 0">${s.label}<select data-slot="${i}" style="width:100%">${s.options.map((o, n) => `<option value="${n}"${n === sel ? " selected" : ""}>${esc(o.name)}: ${fmt(o)}</option>`).join("")}</select></label>`;
 }).join("");
 const total = new Map();
-DAYS.forEach((_, d) => SLOTS.forEach((s, i) => {
+[0, 1, 2].map(n => (day + n) % 7).forEach(d => SLOTS.forEach((s, i) => {
 const o = s.options[pick(plan, d, i)];
 const t = total.get(o.name) || { qty: 0, unit: o.unit };
 t.qty += o.qty;
@@ -2430,20 +2465,24 @@ total.set(o.name, t);
 const greens = sortByChoice(getArchive().map(item => ({ item, ev: evaluateProduct(hydrateProductState(item.raw, item, item.code), item.portion || 100) }))).filter(x => x.ev.rankColor === "green");
 const shop = [...total].sort((a, b) => a[0].localeCompare(b[0])).map(([name, t]) => {
 const own = bestProduct(name, greens);
-return `<label style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #ccd"><input type="checkbox" data-buy="${esc(name)}"${done[name] ? " checked" : ""} style="width:22px;height:22px;flex:none"><span style="${done[name] ? "text-decoration:line-through" : ""}"><b>${esc(name)}</b>: ${t.qty ? t.qty + " " + t.unit + " in 7 giorni" : "a piacere"}${own ? `<br><small>Dal tuo archivio: ${esc(own)}</small>` : ""}</span></label>`;
+return `<label style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #ccd"><input type="checkbox" data-buy="${esc(name)}"${done[name] ? " checked" : ""} style="width:22px;height:22px;flex:none"><span style="${done[name] ? "text-decoration:line-through" : ""}"><b>${esc(name)}</b>: ${t.qty ? t.qty + " " + t.unit + " per 3 giorni" : "a piacere"}${own ? `<br><small>Dal tuo archivio: ${esc(own)}</small>` : ""}</span></label>`;
 }).join("");
-box.innerHTML = `<button type="button" data-close>Chiudi</button><h2>Il mio schema</h2>
+box.innerHTML = `<button type="button" data-close>Chiudi</button><h2>Cosa mangio</h2>
 <div style="display:flex;gap:4px;flex-wrap:wrap">${DAYS.map((d, n) => `<button type="button" data-day="${n}" style="${n === day ? "font-weight:bold;outline:3px solid #176b55" : ""}">${d}</button>`).join("")}</div>
-${rows}<h2>Lista della spesa</h2>${shop}<p><button type="button" data-reset>Togli tutte le spunte</button></p>`;
+${card(plan)}<details${shopOpen ? " open" : ""}><summary style="padding:12px 0;font-weight:bold">🛒 Spesa per 3 giorni (spunta ciò che hai già)</summary>${shop}<p><button type="button" data-reset>Togli tutte le spunte</button></p></details><details><summary style="padding:12px 0">Cambia le singole voci</summary>${rows}</details>`;
+const sh = box.querySelector("details");
+sh.ontoggle = () => { shopOpen = sh.open; };
 }
 box.onclick = e => {
 const t = e.target;
 if (t.dataset.close !== undefined) box.style.display = "none";
 if (t.dataset.day !== undefined) { day = Number(t.dataset.day); render(); }
+if (t.dataset.other !== undefined) { other(); render(); }
 if (t.dataset.reset !== undefined) { write(SHOP, {}); render(); }
 };
 box.onchange = e => {
 const t = e.target, top = box.scrollTop;
+if (t.dataset.meal !== undefined) meal = t.value;
 if (t.dataset.slot !== undefined) { const p = read(PLAN); p[day + "_" + t.dataset.slot] = Number(t.value); write(PLAN, p); }
 if (t.dataset.buy !== undefined) { const s = read(SHOP); s[t.dataset.buy] = t.checked; write(SHOP, s); }
 render();
@@ -2452,8 +2491,26 @@ box.scrollTop = top;
 const open = document.createElement("button");
 open.type = "button";
 open.id = "openPlan";
-open.textContent = "🗓️ Il mio schema e la spesa";
+open.textContent = "🍽️ Cosa mangio adesso?";
 open.style.cssText = "display:block;width:100%;margin:8px 0;padding:12px;font-weight:bold";
-open.onclick = () => { render(); box.style.display = "block"; };
+open.onclick = () => { meal = mealNow(); day = (new Date().getDay() + 6) % 7; render(); box.style.display = "block"; };
 (document.querySelector("h1")?.parentElement || document.body).appendChild(open);
+/* Al supermercato: il prodotto scansionato è collegato alla lista */
+const previous = renderProduct;
+renderProduct = function (p) {
+previous(p);
+const host = $("verdictMain");
+if (!host || host.querySelector(".verdict.red, .verdict.grey")) return;
+const plan = read(PLAN), done = read(SHOP);
+const name = String(p.product_name_it || p.product_name || p.name || "").toLowerCase();
+const wanted = [0, 1, 2].flatMap(n => SLOTS.map((s, i) => s.options[pick(plan, (day + n) % 7, i)].name));
+const hit = [...new Set(wanted)].find(w => !done[w] && bestProduct(w, [{ item: { name } }]));
+if (!hit) return;
+const b = document.createElement("button");
+b.type = "button";
+b.textContent = `🛒 In lista: ${hit}. L’ho preso`;
+b.style.cssText = "width:100%;padding:12px;margin-bottom:10px";
+b.onclick = () => { const s = read(SHOP); s[hit] = true; write(SHOP, s); b.textContent = "✓ Spuntato dalla lista"; };
+host.appendChild(b);
+};
 })();
