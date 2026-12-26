@@ -2371,12 +2371,8 @@ ${own ? `<p><b>Hai in archivio:</b> ${own}</p>` : ""}
 
 METABOLIC_RECIPES.push(...[{"id": "x0", "meal": "colazione", "title": "Ricotta, pera e noci", "minutes": 5, "ingredients": "100 g ricotta magra, 1 pera piccola (120 g), 2 noci (10 g), cannella.", "steps": "Taglia la pera. Uniscila alla ricotta con le noci spezzate.", "metabolicNote": ""}, {"id": "x1", "meal": "colazione", "title": "Pane di segale con uovo sodo", "minutes": 10, "ingredients": "2 fette di pane di segale (50 g), 1 uovo, 80 g pomodorini, 1 cucchiaino olio EVO (5 g).", "steps": "Rassoda l'uovo per 9 minuti. Affettalo sul pane con i pomodorini e l'olio.", "metabolicNote": ""}, {"id": "x2", "meal": "colazione", "title": "Kefir con avena e mirtilli", "minutes": 3, "ingredients": "150 ml kefir bianco, 30 g fiocchi d'avena, 60 g mirtilli.", "steps": "Versa il kefir in una ciotola. Aggiungi avena e mirtilli.", "metabolicNote": ""}, {"id": "x3", "meal": "pranzo", "title": "Pasta integrale tonno e pomodorini", "minutes": 18, "ingredients": "60 g pasta integrale, 80 g tonno al naturale sgocciolato, 120 g pomodorini, 1 cucchiaio olio EVO (10 g), basilico.", "steps": "Cuoci la pasta al dente. Salta i pomodorini nell'olio. Unisci tonno, pasta e basilico.", "metabolicNote": ""}, {"id": "x4", "meal": "pranzo", "title": "Zuppa di lenticchie e carote", "minutes": 20, "ingredients": "150 g lenticchie cotte, 80 g carote, 50 g sedano, 100 g passata di pomodoro, 1 cucchiaio olio EVO (10 g).", "steps": "Trita carote e sedano. Cuocili 5 minuti nell'olio. Aggiungi passata, lenticchie e poca acqua per 10 minuti.", "metabolicNote": ""}, {"id": "x5", "meal": "pranzo", "title": "Riso venere, gamberi e zucchine", "minutes": 20, "ingredients": "50 g riso venere precotto, 120 g gamberi, 150 g zucchine, 1 cucchiaio olio EVO (10 g), limone.", "steps": "Cuoci il riso. Salta zucchine e gamberi nell'olio. Unisci e aggiungi il limone.", "metabolicNote": ""}, {"id": "x6", "meal": "cena", "title": "Frittata di zucchine", "minutes": 15, "ingredients": "2 uova, 200 g zucchine, 1 cucchiaino olio EVO (5 g), menta.", "steps": "Cuoci le zucchine a rondelle nell'olio. Versa le uova sbattute. Cuoci su entrambi i lati.", "metabolicNote": ""}, {"id": "x7", "meal": "cena", "title": "Sgombro, finocchi e arancia", "minutes": 10, "ingredients": "100 g sgombro al naturale, 200 g finocchi, 80 g arancia, 1 cucchiaio olio EVO (10 g).", "steps": "Affetta finocchi e arancia. Aggiungi lo sgombro e condisci.", "metabolicNote": ""}, {"id": "x8", "meal": "cena", "title": "Salmone al forno con broccoli", "minutes": 20, "ingredients": "120 g filetto di salmone, 200 g broccoli, limone, pepe.", "steps": "Metti tutto in teglia. Cuoci a 200 gradi per 15 minuti.", "metabolicNote": ""}, {"id": "x9", "meal": "torte_salate", "title": "Muffin salati uova e spinaci", "minutes": 25, "ingredients": "2 uova, 100 g spinaci, 40 g ricotta magra, noce moscata.", "steps": "Strizza gli spinaci cotti. Mescola tutto. Cuoci negli stampini a 180 gradi per 18 minuti.", "metabolicNote": ""}, {"id": "x10", "meal": "torte_salate", "title": "Tortino di broccoli e ceci", "minutes": 30, "ingredients": "150 g broccoli lessati, 60 g ceci cotti, 1 uovo, 1 cucchiaino olio EVO (5 g).", "steps": "Schiaccia broccoli e ceci. Aggiungi l'uovo. Inforna a 190 gradi per 20 minuti.", "metabolicNote": ""}, {"id": "x11", "meal": "torte_salate", "title": "Frittata al forno con funghi e porri", "minutes": 30, "ingredients": "2 uova, 100 g funghi, 80 g porri, 1 cucchiaino olio EVO (5 g).", "steps": "Stufa porri e funghi nell'olio. Unisci le uova. Inforna a 180 gradi per 15 minuti.", "metabolicNote": ""}, {"id": "x12", "meal": "hummus", "title": "Hummus di lenticchie e curcuma", "minutes": 8, "ingredients": "110 g lenticchie cotte, 10 g tahina, limone, curcuma, 150 g carote.", "steps": "Frulla lenticchie, tahina, limone e curcuma. Servi con le carote a bastoncini.", "metabolicNote": ""}, {"id": "x13", "meal": "hummus", "title": "Hummus di cannellini e rosmarino", "minutes": 8, "ingredients": "110 g fagioli cannellini cotti, 1 cucchiaino olio EVO (5 g), limone, rosmarino, 150 g finocchi.", "steps": "Frulla i fagioli con olio, limone e rosmarino. Servi con i finocchi.", "metabolicNote": ""}, {"id": "x14", "meal": "hummus", "title": "Hummus di piselli e menta", "minutes": 10, "ingredients": "110 g piselli cotti, 8 g tahina, menta, limone, 150 g sedano.", "steps": "Frulla piselli, tahina, menta e limone. Servi con il sedano.", "metabolicNote": ""}, {"id": "x15", "meal": "insalata_pollo", "title": "Pollo, mela e sedano", "minutes": 12, "ingredients": "110 g petto di pollo cotto, 80 g mela, 80 g sedano, 40 g yogurt greco bianco.", "steps": "Taglia tutto a cubetti. Condisci con lo yogurt.", "metabolicNote": ""}, {"id": "x16", "meal": "insalata_pollo", "title": "Pollo e fagiolini", "minutes": 15, "ingredients": "110 g petto di pollo cotto, 180 g fagiolini, 1 cucchiaio olio EVO (10 g), limone.", "steps": "Lessa i fagiolini. Unisci il pollo a strisce e condisci.", "metabolicNote": ""}, {"id": "x17", "meal": "pizza", "title": "Piadina integrale al pomodoro e rucola", "minutes": 8, "ingredients": "1 piadina integrale piccola (60 g), 60 g passata di pomodoro, 50 g mozzarella light, rucola.", "steps": "Spalma la passata e aggiungi la mozzarella. Scalda in padella coperta. Completa con la rucola.", "metabolicNote": ""}, {"id": "x18", "meal": "pizza", "title": "Pizzette di melanzane", "minutes": 20, "ingredients": "200 g melanzane, 60 g passata di pomodoro, 50 g mozzarella light, origano.", "steps": "Griglia le fette di melanzana. Aggiungi passata e mozzarella. Inforna 8 minuti a 200 gradi.", "metabolicNote": ""}, {"id": "x19", "meal": "cous_cous_verdure", "title": "Cous cous con pomodori e cetrioli", "minutes": 10, "ingredients": "45 g cous cous integrale, 120 g pomodorini, 100 g cetrioli, 1 cucchiaio olio EVO (10 g), menta.", "steps": "Gonfia il cous cous con acqua calda. Aggiungi le verdure e l'olio.", "metabolicNote": ""}, {"id": "x20", "meal": "cous_cous_verdure", "title": "Cous cous con zucca e ceci", "minutes": 20, "ingredients": "40 g cous cous integrale, 150 g zucca, 60 g ceci cotti, 1 cucchiaio olio EVO (10 g), rosmarino.", "steps": "Cuoci la zucca a cubetti. Prepara il cous cous. Unisci con ceci e olio.", "metabolicNote": ""}, {"id": "x21", "meal": "straccetti_pollo", "title": "Straccetti con peperoni", "minutes": 18, "ingredients": "130 g straccetti di pollo, 180 g peperoni, 1 cucchiaio olio EVO (10 g), origano.", "steps": "Cuoci i peperoni nell'olio. Aggiungi il pollo e cuocilo bene.", "metabolicNote": ""}, {"id": "x22", "meal": "straccetti_pollo", "title": "Straccetti con pomodorini e olive", "minutes": 15, "ingredients": "130 g straccetti di pollo, 150 g pomodorini, 4 olive taggiasche, 1 cucchiaino olio EVO (5 g).", "steps": "Rosola il pollo. Aggiungi pomodorini e olive. Cuoci 8 minuti.", "metabolicNote": ""}, {"id": "x23", "meal": "dolci", "title": "Fragole con ricotta e cacao", "minutes": 5, "ingredients": "100 g fragole, 80 g ricotta magra, 1 cucchiaino cacao amaro.", "steps": "Mescola ricotta e cacao. Servi con le fragole.", "metabolicNote": ""}, {"id": "x24", "meal": "dolci", "title": "Pera cotta con yogurt", "minutes": 15, "ingredients": "1 pera piccola (120 g), 80 g yogurt greco bianco, cannella.", "steps": "Cuoci la pera a spicchi con poca acqua. Servi con yogurt e cannella.", "metabolicNote": ""}]);
 
-/* La spesa nasce dalle ricette scelte; lo schema orienta solo le quantità */
+/* Quantità dei piatti principali orientate allo schema */
 (function () {
-const SEL = "spesa_nuova_menu_v1", DONE = "spesa_nuova_shop_v1";
-const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alert("Salvataggio non riuscito."); } };
-/* quantità orientate allo schema, solo per i piatti principali */
 const MAIN = ["pranzo", "cena", "insalata_pollo", "straccetti_pollo"];
 METABOLIC_RECIPES.filter(r => MAIN.includes(r.meal)).forEach(r => {
 const pasta = r.meal === "pranzo" ? 80 : 40;
@@ -2386,100 +2382,60 @@ r.ingredients = r.ingredients
 .replace(/\d+ g (?=(di )?(filetto di merluzzo|merluzzo|gamberi))/gi, "200 g ")
 .replace(/1 (cucchiaino|cucchiaio) olio EVO \(\d+ g\)/gi, "2 cucchiaini olio EVO (10 g)");
 });
-const KEYS = ["yogurt", "kefir", "ricotta", "mozzarella", "uov[ao]", "pasta", "riso", "cous cous", "avena", "pane", "piadina", "tonno", "salmone", "sgombro", "merluzzo", "gamber[io]", "pollo", "tofu", "ceci", "lenticchie", "cannellini", "piselli", "passata", "pomodorini", "zucchine", "broccoli", "spinaci", "carote", "finocchi", "funghi", "peperoni", "melanzane", "cavolfiore", "zucca", "fagiolini", "rucola", "mel[ae]", "per[ae]", "fragole", "mirtilli", "lamponi", "noc[ei]", "mandorle", "tahina", "olio", "cacao", "avocado"];
-const keyOf = t => KEYS.find(k => new RegExp("\\b" + k + "\\b", "i").test(t));
-const chosen = () => METABOLIC_RECIPES.filter(r => read(SEL, []).includes(r.id));
-function needs() {
-const map = new Map();
-chosen().forEach(r => r.ingredients.replace(/\.$/, "").split(/,\s*(?![^()]*\))/).forEach(raw => {
-const m = raw.match(/^(\d+) (g|ml) (?:di )?(.+)$/);
-const name = (m ? m[3] : raw.replace(/^[\d½]+ (cucchiain[oi]|cucchiai?o?|fette di|gherigli di)? ?/, "")).trim();
-const key = keyOf(name) || name.toLowerCase();
-const x = map.get(key) || { key, name, qty: 0, unit: "", dishes: new Set() };
-if (m) { x.qty += Number(m[1]); x.unit = m[2]; }
-x.dishes.add(r.title);
-map.set(key, x);
-}));
-return [...map.values()];
-}
-function productFor(key, greens) {
-if (!KEYS.includes(key)) return null;
-const re = new RegExp("\\b" + key + "\\b", "i");
-return greens.find(x => re.test(x.item.name || ""))?.item || null;
-}
-const box = document.createElement("div");
-box.style.cssText = "position:fixed;inset:0;z-index:999;background:#f3f7f4;color:#16231c;overflow:auto;padding:14px;display:none";
-document.body.appendChild(box);
-function render() {
-const done = read(DONE, {});
-const greens = sortByChoice(getArchive().map(item => ({ item, ev: evaluateProduct(hydrateProductState(item.raw, item, item.code), item.portion || 100) }))).filter(x => x.ev.rankColor === "green");
-const groups = new Map();
-let cost = 0;
-needs().forEach(n => {
-const p = productFor(n.key, greens);
-const store = p ? (p.store || "Supermercato non indicato") : "Da cercare e scansionare";
-if (p && !done[n.key]) cost += parseFloat(p.price) || 0;
-if (!groups.has(store)) groups.set(store, []);
-groups.get(store).push({ ...n, p });
+})();
+
+/* Dispensa: singoli ingredienti delle ricette */
+(function () {
+const KEY = "spesa_nuova_pantry_v2";
+/* "Nome:espressione"; senza espressione vale il nome */
+const GROUPS = {
+"Dispensa": "Pasta|pasta(?! sfoglia)|Riso|Cous cous|Fiocchi o farina d’avena:avena|Pane di segale o integrale:\\bpane\\b|Farina di ceci:farina di ceci|Ceci|Lenticchie|Cannellini|Piselli|Tonno|Sgombro|Passata di pomodoro:passata|Olive|Olio extravergine:\\bolio|Cacao amaro:cacao|Tahina|Noci:\\bnoc[ei]\\b|Mandorle|Nocciole",
+"Frigorifero": "Yogurt:yogurt|Kefir|Bevanda vegetale|Ricotta|Mozzarella:mozzarella|fiordilatte|Uova:\\buov[ao]|albume|Tofu|Impasto, base o piadina integrale:impasto|base integrale|piadina|Pasta sfoglia o brisée:sfoglia|brisée",
+"Carne e pesce": "Pollo:pollo|Merluzzo|Salmone|Gamberi:gamber",
+"Frutta e verdura": "Pomodorini:pomodor[io]|Zucchine:zucchin|Carote:carot|Sedano|Finocchi:finocch|Broccoli|Spinaci|Rucola|Lattuga|Peperoni|Melanzane|Cavolfiore|Zucca:\\bzucca\\b|Funghi|Porri:\\bporr[io]\\b|Fagiolini|Cetrioli|Avocado|Verdure miste:misto verdure|Mele:\\bmel[ae]\\b|Pere:\\bper[ae]\\b|Fragole:fragol|Mirtilli|Lamponi|Arance:aranci"
+};
+const ITEMS = [];
+Object.entries(GROUPS).forEach(([group, text]) => {
+text.split("|").forEach(part => {
+const i = part.indexOf(":");
+const name = i < 0 ? part : part.slice(0, i);
+/* un pezzo che inizia in minuscolo è un sinonimo della voce precedente */
+if (i < 0 && /^[a-z(\\]/.test(part)) { ITEMS[ITEMS.length - 1].src += "|" + part; return; }
+ITEMS.push({ group, name, src: i < 0 ? part : part.slice(i + 1) });
 });
-const list = [...groups].sort((a, b) => (a[0].startsWith("Da cercare") ? 1 : 0) - (b[0].startsWith("Da cercare") ? 1 : 0)).map(([store, items]) => `<h3>${esc(store)}</h3>` + items.map(n => `<label style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #ccd"><input type="checkbox" data-buy="${esc(n.key)}"${done[n.key] ? " checked" : ""} style="width:22px;height:22px;flex:none"><span style="${done[n.key] ? "text-decoration:line-through" : ""}"><b>${esc(n.name)}</b>${n.qty ? ` · ${n.qty} ${n.unit}` : ""}${n.p ? `<br>${esc(n.p.name)}${n.p.price ? " · " + fmtEuro(parseFloat(n.p.price)) : ""}` : ""}<br><small>Per: ${esc([...n.dishes].join(", "))}</small></span></label>`).join("")).join("");
-box.innerHTML = `<button type="button" data-close>Chiudi</button><h2>La mia spesa</h2>${chosen().length ? `<p><b>${chosen().length} ricette.</b> Prodotti noti ancora da prendere: circa ${fmtEuro(cost)} (una confezione ciascuno, ai prezzi salvati).</p>${list}<p><button type="button" data-new>Nuova spesa (svuota tutto)</button></p>` : "<p>Scegli le ricette con “Metti in spesa”.</p>"}`;
-}
-box.onclick = e => {
-if (e.target.dataset.close !== undefined) box.style.display = "none";
-if (e.target.dataset.new !== undefined && confirm("Svuotare ricette scelte e spunte?")) { write(SEL, []); write(DONE, {}); render(); renderRecipes(); }
+});
+ITEMS.forEach(x => { x.re = new RegExp(x.src, "i"); });
+const owned = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch (e) { return new Set(); } };
+const parts = r => r.ingredients.replace(/\.$/, "").split(/,\s*(?![^()]*\))|\s+e\s+/);
+const needed = r => ITEMS.filter(x => parts(r).some(p => x.re.test(p) && !(x.name === "Ceci" && /farina di ceci/i.test(p)) && !(x.name === "Zucca" && /semi di zucca/i.test(p))));
+renderPantry = function () {
+ensureExtraTabsAndViews();
+const list = $("pantryList");
+if (!list) return;
+document.querySelectorAll(".pantry-filter").forEach(b => { b.style.display = "none"; });
+const have = owned();
+if ($("pantrySummary")) $("pantrySummary").textContent = "Spunta quello che hai in casa: in Ricette vedrai per primi i piatti che puoi preparare.";
+list.innerHTML = Object.keys(GROUPS).map(g => `<h3>${g}</h3>` + ITEMS.filter(x => x.group === g).map(x => `<label style="display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #ddd"><input type="checkbox" value="${esc(x.name)}"${have.has(x.name) ? " checked" : ""} style="width:22px;height:22px;flex:none">${esc(x.name)}</label>`).join("")).join("");
+list.onchange = e => {
+const now = owned();
+if (e.target.checked) now.add(e.target.value); else now.delete(e.target.value);
+try { localStorage.setItem(KEY, JSON.stringify([...now])); } catch (err) { alert("Salvataggio non riuscito."); }
 };
-box.onchange = e => {
-const k = e.target.dataset.buy;
-if (k === undefined) return;
-const d = read(DONE, {}); d[k] = e.target.checked; write(DONE, d);
-const top = box.scrollTop; render(); box.scrollTop = top;
 };
-const baseRecipes = renderRecipes;
+const before = renderRecipes;
 renderRecipes = function () {
-baseRecipes();
-const listEl = $("recipesList");
-if (!listEl) return;
-const sel = read(SEL, []);
-let open = $("openShop");
-if (!open) {
-open = document.createElement("button");
-open.id = "openShop";
-open.type = "button";
-open.style.cssText = "width:100%;margin:8px 0;padding:12px;font-weight:bold";
-open.onclick = () => { render(); box.style.display = "block"; };
-listEl.before(open);
-}
-open.textContent = `🛒 La mia spesa (${sel.length} ricette)`;
-listEl.querySelectorAll(".traffic-card").forEach(card => {
+before();
+const list = $("recipesList");
+const have = owned();
+if (!list || !have.size) return;
+[...list.querySelectorAll(".traffic-card")].map(card => {
 const r = METABOLIC_RECIPES.find(x => x.title === card.querySelector(".traffic-heading").textContent);
-if (!r) return;
-const b = document.createElement("button");
-b.type = "button";
-b.style.cssText = "width:100%;padding:10px;margin-top:8px";
-b.textContent = sel.includes(r.id) ? "✓ In spesa (tocca per togliere)" : "➕ Metti in spesa";
-b.onclick = () => {
-const now = read(SEL, []);
-write(SEL, now.includes(r.id) ? now.filter(i => i !== r.id) : [...now, r.id]);
-renderRecipes();
+const missing = r ? needed(r).filter(x => !have.has(x.name)) : [];
+const line = document.createElement("p");
+line.innerHTML = missing.length ? `Ti manca: <b>${esc(missing.map(x => x.name).join(", "))}</b>` : "<b>✓ Puoi prepararla</b>";
+card.querySelector(".badge").after(line);
+return { card, n: missing.length };
+}).sort((a, b) => a.n - b.n).forEach(x => list.appendChild(x.card));
 };
-card.appendChild(b);
-});
-};
-const previous = renderProduct;
-renderProduct = function (p) {
-previous(p);
-const host = $("verdictMain");
-if (!host || host.querySelector(".verdict.red, .verdict.grey")) return;
-const name = String(p.product_name_it || p.product_name || p.name || "");
-const done = read(DONE, {});
-const hit = needs().find(n => !done[n.key] && KEYS.includes(n.key) && new RegExp("\\b" + n.key + "\\b", "i").test(name));
-if (!hit) return;
-const b = document.createElement("button");
-b.type = "button";
-b.textContent = `🛒 Ti serve (${hit.name}). L’ho preso`;
-b.style.cssText = "width:100%;padding:12px;margin-bottom:10px";
-b.onclick = () => { const d = read(DONE, {}); d[hit.key] = true; write(DONE, d); b.textContent = "✓ Spuntato"; };
-host.appendChild(b);
-};
+window.pantryCheck = () => METABOLIC_RECIPES.flatMap(r => parts(r).filter(p => !ITEMS.some(x => x.re.test(p))));
 })();
