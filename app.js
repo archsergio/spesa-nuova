@@ -922,11 +922,12 @@ if (diff > 2) return true;
 const curUnit = unitPriceOf($("priceInput")?.value, $("packWeight")?.value);
 return diff >= -2 && c.unitPrice !== null && curUnit !== null && c.unitPrice < curUnit;
 });
-const topArchive = sortByChoice(candidates).slice(0, 3);
+const sameStore = c => activeStoreKey && normalizeStoreKey(c.item.store || "") === activeStoreKey ? 0 : 1;
+const topArchive = sortByChoice(candidates).sort((a, b) => sameStore(a) - sameStore(b)).slice(0, 6);
   const catKey = typeof detectProductCategoryKey === "function" ? detectProductCategoryKey(p) : "general";
   const curatedAlts = (typeof ITALIAN_SUPERMARKET_ALTERNATIVES !== "undefined"
     ? (ITALIAN_SUPERMARKET_ALTERNATIVES[catKey] || ITALIAN_SUPERMARKET_ALTERNATIVES.general || [])
-    : []).slice(0, 3);
+    : []).slice(0, 0);
 
   banner.classList.remove("hidden");
   banner.className = "banner";
@@ -2481,3 +2482,57 @@ localStorage.setItem("spesa_nuova_reparti_v2", "1");
 } catch (e) { console.warn(e); }
 window.repartoDaNome = byName;
 })();
+
+/* Alternative: solo prodotti dello stesso tipo (pasta con pasta, yogurt con yogurt) */
+const TYPES = [
+["pangrattato", /pan ?grattat|pane grattugiato/], ["fette biscottate", /fette biscottate/], ["cracker e grissini", /crackers?\b|grissini|taralli/],
+["gnocchi", /gnocchi/], ["pasta ripiena", /ravioli|tortellini|cappelletti|agnolotti|tortelli/], ["pizza e basi", /\bpizza|piadina/],
+["pasta", /\b(pasta|spaghett\w*|penn\w*|fusilli|tubett\w*|ditali\w*|rigatoni|farfalle|linguine|tagliatelle|maccheroni|orecchiette|conchigli\w*|paccheri|caserecce|trofie|bucatini|mezze maniche|sedani|gemelli|lasagne)\b/],
+["pane", /\bpane\b|pan bauletto|pancarr|bauletto|\bpan (in cassetta|integrale|di)/],
+["yogurt", /yogh?urt|\bskyr\b/], ["kefir", /kefir/], ["bevanda vegetale", /(bevanda|latte) (di |d.)?(avena|soia|mandorla|riso|cocco)|avena.*bevanda/], ["fiocchi di latte", /fiocchi di latte/], ["latte", /\blatte\b(?! di)/],
+["mozzarella", /mozzarella|fiordilatte/], ["ricotta", /ricotta/], ["formaggio stagionato", /grana|parmigiano|pecorino/], ["uova", /\buova\b/],
+["tonno", /\btonno\b/], ["sardine", /sardin|\bsarde\b/], ["sgombro", /sgombr/], ["salmone", /salmone/],
+["pomodoro", /passata|pelati|polpa (finissima|fine|di pomodor|pronta)/], ["olive", /\bolive\b/], ["olio", /^olio\b/],
+["ceci", /\bceci\b/], ["lenticchie", /lenticchie/], ["fagioli", /fagioli\b/], ["piselli", /piselli/],
+["riso", /\briso\b/], ["cereali in chicco", /cous ?cous|\bfarro\b|\borzo\b/], ["cereali da colazione", /fiocchi|muesli|corn ?flakes/], ["biscotti", /biscotti|frollini/], ["cioccolato", /cioccolat/]
+];
+function typeOfProduct(p) {
+const name = `${p?.product_name_it || ""} ${p?.product_name || ""}`.toLowerCase();
+const hit = TYPES.find(([, re]) => re.test(name.trim()));
+if (hit) return hit[0];
+const cats = (Array.isArray(p?.categories_tags) ? p.categories_tags.join(" ") : "").toLowerCase();
+return /\bpastas\b|en:pasta\b/.test(cats) ? "pasta" : /yogurts/.test(cats) ? "yogurt" : "";
+}
+areProductsComparable = function (a, genreA, subA, b, genreB, subB) {
+const ta = typeOfProduct(a), tb = typeOfProduct(b);
+if (ta || tb) return ta === tb;
+const first = p => String(p?.product_name_it || p?.product_name || "").toLowerCase().trim().split(/\s+/)[0];
+return genreA === genreB && first(a).length > 2 && first(a) === first(b);
+};
+/* Stesso prodotto in un altro formato: copia nome, valori e ingredienti, lascia prezzo, peso e negozio */
+const renderBeforeFormat = renderProduct;
+renderProduct = function (p) {
+renderBeforeFormat(p);
+const host = $("verdictMain");
+if (!host || !p?.code) return;
+const type = typeOfProduct(p);
+const others = getArchive().filter(x => x.raw && String(x.code) !== String(p.code) && type && typeOfProduct({ product_name_it: x.name }) === type);
+if (!others.length) return;
+const sel = document.createElement("select");
+sel.id = "sameAs";
+sel.style.cssText = "width:100%;margin-bottom:10px";
+sel.innerHTML = `<option value="">È lo stesso prodotto di un altro formato? Sceglilo qui</option>` + others.map((x, i) => `<option value="${i}">${esc(x.name)}${x.brand ? " · " + esc(x.brand) : ""}${x.packWeight ? " · " + x.packWeight + " g" : ""}</option>`).join("");
+sel.onchange = () => {
+const src = others[sel.value];
+if (!src || !confirm(`Copio nome, valori e ingredienti da “${src.name}”. Controlla che sulle due etichette siano uguali. Procedo?`)) { sel.value = ""; return; }
+const raw = { ...src.raw, code: p.code, product_name_it: src.name, product_name: src.name, brands: src.brand || src.raw.brands || "" };
+try {
+setArchive(getArchive().map(x => String(x.code) === String(p.code) ? { ...x, name: src.name, brand: src.brand, raw, genre: src.genre, portion: src.portion, rankColor: src.rankColor, rankPoints: src.rankPoints } : x));
+localStorage.removeItem("off_" + p.code);
+} catch (e) {}
+currentProduct = hydrateProductState(raw, null, p.code);
+if ($("portion") && src.portion) $("portion").value = src.portion;
+renderProduct(currentProduct);
+};
+host.appendChild(sel);
+};
