@@ -2447,6 +2447,10 @@ METABOLIC_RECIPES.push(...[{"id": "y0", "meal": "colazione", "title": "Latte e p
 const CONS = "Conserve e Piatti pronti", FISH = "Pesce e prodotti ittici", SEAS = "Condimenti, Oli e Spezie";
 function byName(name) {
 const n = String(name || "").toLowerCase().trim();
+if (/^(pane\b|pan bauletto)/.test(n)) return "Pasta, pane e derivati";
+if (/cous ?cous/.test(n)) return "Pasta, pane e derivati";
+if (/^(gran )?(mix (di )?)?semi\b/.test(n)) return "Frutta secca";
+if (/^fave\b/.test(n)) return "Legumi";
 if (/^(panettone|pandoro)|fiocchi (di |d.)?avena|m(ue|ü)sli|corn ?flakes/.test(n)) return "Dolci, Snack e Colazione";
 if (/\blatte (di |d.)?(avena|soia|mandorla|riso|cocco)|avena.*bevanda|bevanda (di |a |alla |all.)?(avena|soia|mandorla|riso)/.test(n)) return "Alternative vegetali";
 if (/cr[eê]pes/.test(n)) return CONS;
@@ -2466,17 +2470,17 @@ const named = byName(item.name);
 if (named) return named;
 const fresh = item._freshReference || String(item.code || "").startsWith("FRESH_");
 let g = item.genre;
-if (!fresh) { try { g = autoGenre(hydrateProductState(item.raw, item, item.code)) || g; } catch (e) {} }
+if (!fresh) { try { const a = autoGenre(hydrateProductState(item.raw, item, item.code)); if (a && a !== "Altro") g = a; } catch (e) {} }
 return SECTION_ORDER.includes(g) ? g : /verdur|frutta/i.test(g || "") ? "Frutta e Verdura" : "Altro";
 };
 const base = resolveGenre;
 resolveGenre = p => genreMap()[p?.code] || byName(p?.product_name_it || p?.product_name) || base(p);
 try {
 const old = getArchive();
-if (!localStorage.getItem("spesa_nuova_reparti_v2") && old.length) {
+if (!localStorage.getItem("spesa_nuova_reparti_v3") && old.length) {
 localStorage.setItem("spesa_nuova_archive_prima_dei_reparti", JSON.stringify(old));
 setArchive(old.map(x => ({ ...x, genre: fix(x) })));
-localStorage.setItem("spesa_nuova_reparti_v2", "1");
+localStorage.setItem("spesa_nuova_reparti_v3", "1");
 }
 } catch (e) { console.warn(e); }
 window.repartoDaNome = byName;
@@ -2535,3 +2539,16 @@ renderProduct(currentProduct);
 };
 host.appendChild(sel);
 };
+
+/* Penne Bronzo: nome completo e reparto pasta */
+(function () {
+const CODE = "8017596131263", NAME = "Penne rigate integrali trafilate al bronzo 100% italiano", GENRE = "Pasta, pane e derivati";
+const fixRaw = raw => raw ? { ...raw, product_name_it: NAME, product_name: NAME } : raw;
+try {
+const list = getArchive();
+if (!localStorage.getItem("spesa_nuova_penne_v1") && list.some(x => String(x.code) === CODE)) {
+setArchive(list.map(x => String(x.code) === CODE ? { ...x, name: NAME, genre: GENRE, raw: fixRaw(x.raw) } : x));
+localStorage.setItem("spesa_nuova_penne_v1", "1");
+}
+} catch (e) { console.warn(e); }
+})();
