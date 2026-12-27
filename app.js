@@ -918,12 +918,11 @@ if (curEv.rankColor === "grey") return true;
 const order = { green: 0, orange: 1, red: 2 };
 if (order[c.ev.rankColor] !== order[curEv.rankColor]) return order[c.ev.rankColor] < order[curEv.rankColor];
 const diff = c.ev.rankPoints - curEv.rankPoints;
-if (diff > 2) return true;
+if (diff > 0) return true;
 const curUnit = unitPriceOf($("priceInput")?.value, $("packWeight")?.value);
-return diff >= -2 && c.unitPrice !== null && curUnit !== null && c.unitPrice < curUnit;
+return diff === 0 && c.unitPrice !== null && curUnit !== null && c.unitPrice < curUnit;
 });
-const sameStore = c => activeStoreKey && normalizeStoreKey(c.item.store || "") === activeStoreKey ? 0 : 1;
-const topArchive = sortByChoice(candidates).sort((a, b) => sameStore(a) - sameStore(b)).slice(0, 6);
+const topArchive = sortByChoice(candidates).slice(0, 6);
   const catKey = typeof detectProductCategoryKey === "function" ? detectProductCategoryKey(p) : "general";
   const curatedAlts = (typeof ITALIAN_SUPERMARKET_ALTERNATIVES !== "undefined"
     ? (ITALIAN_SUPERMARKET_ALTERNATIVES[catKey] || ITALIAN_SUPERMARKET_ALTERNATIVES.general || [])
@@ -947,7 +946,7 @@ const topArchive = sortByChoice(candidates).sort((a, b) => sameStore(a) - sameSt
     }).join("");
 
     banner.innerHTML = `
-      <div><b>Alternative in Archivio (migliori, o equivalenti e meno care):</b></div>
+      <div><b>Alternative in Archivio (migliori, o di pari punteggio e meno care):</b></div>
       <div style="margin-top:4px">Spicca <b>${esc(best.item.name || "Prodotto")}</b> (${best.ev.rankPoints}/100${storeNote}${priceNote}${sugarNote}).</div>
       <ul style="margin:6px 0 6px 18px;padding:0">${listHtml}</ul>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
@@ -1836,7 +1835,7 @@ const rest = [...list].sort((a, b) => order[a.ev.rankColor] - order[b.ev.rankCol
 const out = [];
 while (rest.length) {
 const top = rest[0];
-const tie = rest.filter(x => x.ev.rankColor === top.ev.rankColor && top.ev.rankPoints - x.ev.rankPoints <= 2);
+const tie = rest.filter(x => x.ev.rankColor === top.ev.rankColor && x.ev.rankPoints === top.ev.rankPoints);
 rest.splice(0, tie.length);
 tie.sort((a, b) => (unitPriceOf(a.item.price, a.item.packWeight) ?? Infinity) - (unitPriceOf(b.item.price, b.item.packWeight) ?? Infinity));
 out.push(...tie);
