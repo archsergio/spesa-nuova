@@ -1,4 +1,4 @@
-const CACHE = "spesa-nuova-v22";
+const CACHE = "spesa-nuova-v23";
 const ASSETS = [
   "./",
   "./index.html",
