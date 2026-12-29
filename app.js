@@ -2603,3 +2603,32 @@ host.appendChild(box);
 });
 };
 })();
+
+/* Pasta, riso e cereali: voto per 100 g. Pesano prima le fibre, poi i carboidrati, le proteine e infine gli zuccheri */
+(function () {
+const GRAINS = ["pasta", "riso", "cereali in chicco"];
+const baseEvaluate = evaluateProduct;
+evaluateProduct = function (p, portion) {
+const ev = baseEvaluate(p, portion);
+const name = `${p?.product_name_it || ""} ${p?.product_name || ""}`.toLowerCase();
+if (!GRAINS.includes(typeOfProduct(p)) || /gallette|solubile|farina/.test(name)) return ev;
+const n = p.nutriments || {};
+const num = k => n[k] === null || n[k] === undefined || n[k] === "" || !Number.isFinite(Number(n[k])) ? null : Number(n[k]);
+const fiber = num("fiber_100g"), carbs = num("carbohydrates_100g"), protein = num("proteins_100g") ?? 0, sugars = num("sugars_100g") ?? 0;
+if (fiber === null || carbs === null) {
+return { ...ev, rankColor: "grey", rankPoints: 0, rankText: "Dati insufficienti", meritReasons: ["Mancano fibre o carboidrati: copiali dall’etichetta."] };
+}
+const score = Math.max(1, Math.min(100, Math.round(40 + 3 * Math.min(fiber, 15) + 0.6 * (75 - carbs) + 0.3 * protein - 0.5 * sugars)));
+const green = score >= 65;
+return { ...ev, rankColor: green ? "green" : "orange", rankPoints: score,
+rankText: `${green ? "Verde · Favorevole" : "Giallo · Attenzione"} (${score}/100)`,
+meritReasons: [`Per 100 g: fibre ${fiber} g, carboidrati ${carbs} g, proteine ${protein} g, zuccheri ${sugars} g`] };
+};
+try {
+setArchive(getArchive().map(x => {
+if (!x.raw || !GRAINS.includes(typeOfProduct({ product_name_it: x.name }))) return x;
+const ev = evaluateProduct(hydrateProductState(x.raw, x, x.code), x.portion || 100);
+return { ...x, rankColor: ev.rankColor, rankPoints: ev.rankPoints, rankText: ev.rankText };
+}));
+} catch (e) { console.warn(e); }
+})();
