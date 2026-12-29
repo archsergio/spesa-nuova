@@ -2700,3 +2700,44 @@ const soften = light => light?.color === "green"
 return { ...ev, diabetes: soften(ev.diabetes), liver: soften(ev.liver) };
 };
 })();
+
+/* Dolcificanti in compresse o gocce: si usano in dosi minime, i valori per 100 g non servono a sceglierli */
+(function () {
+const baseEvaluate = evaluateProduct;
+evaluateProduct = function (p, portion) {
+const ev = baseEvaluate(p, portion);
+const name = `${p?.product_name_it || ""} ${p?.product_name || ""}`.toLowerCase();
+if (!/(dolcific|stevia|sucralosio|gocce zero)/.test(name) || !/(compresse|gocce|liquid)/.test(name)) return ev;
+const light = { color: "orange", label: "Dose minima", reason: "In compresse o gocce l’apporto per dose è trascurabile: usane poco." };
+return { ...ev, rankColor: "orange", rankPoints: 60, rankText: "Equivalenti · usare poco (60/100)", diabetes: light, liver: light,
+meritReasons: ["Dolcificante: il voto non distingue per valori su 100 g. Scegli per gusto, ingredienti e prezzo."] };
+};
+try {
+setArchive(getArchive().map(x => {
+if (!x.raw || !/(dolcific|gocce zero|stevia)/i.test(x.name)) return x;
+const ev = evaluateProduct(hydrateProductState(x.raw, x, x.code), x.portion || 100);
+return { ...x, rankColor: ev.rankColor, rankPoints: ev.rankPoints, rankText: ev.rankText };
+}));
+} catch (e) { console.warn(e); }
+})();
+
+/* Peperoncino in vasetto: è un condimento, si usa a cucchiaini */
+(function () {
+const baseEvaluate = evaluateProduct;
+evaluateProduct = function (p, portion) {
+const ev = baseEvaluate(p, portion);
+const name = `${p?.product_name_it || ""} ${p?.product_name || ""}`.toLowerCase().trim();
+if (!/^peperoncino/.test(name)) return ev;
+const salt = Number(p.nutriments?.salt_100g);
+const light = { color: "orange", label: "Condimento · un cucchiaino", reason: Number.isFinite(salt) ? `In un cucchiaino (5 g) circa ${(salt / 20).toLocaleString("it-IT", { maximumFractionDigits: 2 })} g di sale.` : "Usane poco: sale non indicato." };
+return { ...ev, rankColor: "orange", rankPoints: 55, rankText: "Condimento · usare poco (55/100)", diabetes: light, liver: light,
+meritReasons: ["Si usa a piccole dosi: i valori per 100 g non descrivono quello che mangi."] };
+};
+try {
+setArchive(getArchive().map(x => {
+if (!x.raw || !/^peperoncino/i.test(x.name)) return x;
+const ev = evaluateProduct(hydrateProductState(x.raw, x, x.code), 5);
+return { ...x, portion: 5, rankColor: ev.rankColor, rankPoints: ev.rankPoints, rankText: ev.rankText };
+}));
+} catch (e) { console.warn(e); }
+})();
