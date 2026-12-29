@@ -1775,6 +1775,10 @@ if (runnerUp.ev.rankColor === "grey") return `<div class="verdict-box">Dati insu
   </div>`;
 }
 
+function per100(item, key) {
+const v = hydrateProductState(item.raw, item, item.code).nutriments?.[key];
+return v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? "non indicato" : `${Number(v).toLocaleString("it-IT", { maximumFractionDigits: 2 })} g`;
+}
 function renderComparison() {
   const items = getArchive()
     .filter(x => selectedIds.has(String(x.id)))
@@ -1815,10 +1819,12 @@ items.splice(0, items.length, ...sortByChoice(items));
             const packTxt = item.packWeight ? ` · conf. ${item.packWeight} g/ml` : "";
             return `<td${isBest ? ` style="background:#ecfdf5;font-weight:600"` : ""}>${pricePerKg ? `<b>${fmtEuro(pricePerKg)}/kg-l</b><br><small class="muted">${fmtEuro(validPrice)}${packTxt}</small>` : `<b>${fmtEuro(validPrice)}</b><small class="muted">${packTxt}</small>`}</td>`;
           }).join("")}</tr>
-          <tr><td><b>Carbo / porzione</b></td>${items.map(({ ev }) => `<td>${fmt(ev.pCarbs)}</td>`).join("")}</tr>
-          <tr><td><b>Zuccheri / porzione</b></td>${items.map(({ ev }) => `<td>${fmt(ev.pSugars)}</td>`).join("")}</tr>
-          <tr><td><b>Fibre / porzione</b></td>${items.map(({ ev }) => `<td>${fmt(ev.pFiber)}</td>`).join("")}</tr>
-          <tr><td><b>Saturi / porzione</b></td>${items.map(({ ev }) => `<td>${fmt(ev.pSat)}</td>`).join("")}</tr>
+          <tr><td><b>Carboidrati / 100 g</b></td>${items.map(({ item }) => `<td>${per100(item, "carbohydrates_100g")}</td>`).join("")}</tr>
+          <tr><td><b>Zuccheri / 100 g</b></td>${items.map(({ item }) => `<td>${per100(item, "sugars_100g")}</td>`).join("")}</tr>
+          <tr><td><b>Fibre / 100 g</b></td>${items.map(({ item }) => `<td>${per100(item, "fiber_100g")}</td>`).join("")}</tr>
+          <tr><td><b>Proteine / 100 g</b></td>${items.map(({ item }) => `<td>${per100(item, "proteins_100g")}</td>`).join("")}</tr>
+          <tr><td><b>Saturi / 100 g</b></td>${items.map(({ item }) => `<td>${per100(item, "saturated-fat_100g")}</td>`).join("")}</tr>
+          <tr><td><b>Sale / 100 g</b></td>${items.map(({ item }) => `<td>${per100(item, "salt_100g")}</td>`).join("")}</tr>
           <tr><td><b>Additivi</b></td>${items.map(({ additivesSummary }) => `<td>${additivesSummary}</td>`).join("")}</tr>
         </tbody>
       </table>
