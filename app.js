@@ -941,7 +941,7 @@ const topArchive = sortByChoice(candidates).slice(0, 6);
       : "";
     const listHtml = topArchive.map(c => {
       const sTxt = c.item.store ? ` (${esc(c.item.store)})` : "";
-      const pTxt = (c.price !== null ? ` · ${fmtEuro(c.price)}` : "") + (c.unitPrice !== null ? ` (${fmtEuro(c.unitPrice)}/kg-l)` : "");
+      const pTxt = (c.price !== null ? ` · ${fmtEuro(c.price)}` : "") + (c.unitPrice !== null ? ` (${fmtEuro(c.unitPrice)}/kg-l)` : "") + priceAge(c.item || c);
       return `<li><a href="#" class="alt-archive-link" data-entry-id="${esc(c.item.id)}"><b>${esc(c.item.name || "Prodotto")}</b></a>${sTxt}${pTxt} — <b>${c.ev.rankPoints}/100</b></li>`;
     }).join("");
 
@@ -1610,7 +1610,7 @@ function renderArchive() {
     const checked = selectedIds.has(String(item.id)) ? "checked" : "";
     const packLabel = item.packWeight ? ` · conf. ${item.packWeight} g/ml` : "";
     const unitPriceTxt = (item.price && item.packWeight) ? ` · <b style="color:#0f5132">${fmtEuro((item.price / item.packWeight) * 1000)}/kg-l</b>` : "";
-    const priceInfo = item.price ? ` · <b>${fmtEuro(item.price)}</b>${packLabel}${unitPriceTxt}` : packLabel;
+    const priceInfo = item.price ? ` · <b>${fmtEuro(item.price)}</b>${packLabel}${unitPriceTxt}${priceAge(item)}` : packLabel;
     const storeInfo = item.store ? ` · <b>${esc(item.store)}</b>` : "";
     return `
       <div class="archive-item">
@@ -1863,7 +1863,7 @@ return `${first ? `<h3>${esc(genre)}</h3>` : ""}
       ${displayImg ? `<img src="${esc(displayImg)}" class="prod-thumb" alt="">` : `<div class="prod-thumb"></div>`}
       <div class="archive-body" data-id="${esc(item.id)}">
         <b>${esc(item.name)}</b>
-        <div class="muted">${esc(item.brand)}${item.store ? ` · ${esc(item.store)}` : ""}${item.price ? ` · ${fmtEuro(item.price)}` : ""}${unit ? ` · ${fmtEuro(unit)}/kg-l` : ""}</div>
+        <div class="muted">${esc(item.brand)}${item.store ? ` · ${esc(item.store)}` : ""}${item.price ? ` · ${fmtEuro(item.price)}` : ""}${unit ? ` · ${fmtEuro(unit)}/kg-l` : ""}${priceAge(item)}</div>
         <span class="badge ${ev.rankColor}" style="margin-top:4px"><span class="dot ${ev.rankColor}"></span> ${esc(ev.rankText)}</span>
       </div>
     </div>`;
@@ -2551,4 +2551,55 @@ setArchive(list.map(x => String(x.code) === CODE ? { ...x, name: NAME, genre: GE
 localStorage.setItem("spesa_nuova_penne_v1", "1");
 }
 } catch (e) { console.warn(e); }
+})();
+
+/* Data dei prezzi: avviso dopo 14 giorni, aggiornamento con un tocco */
+function priceAge(item) {
+if (!item || !item.price) return "";
+const warn = t => ` · <span style="color:#a15c00;font-weight:bold">⚠️ ${t}</span>`;
+if (!item.priceDate) return warn("prezzo senza data");
+const days = Math.floor((Date.now() - new Date(item.priceDate).getTime()) / 864e5);
+return days > 14 ? warn(`prezzo di ${days} giorni fa`) : ` · rilevato il ${new Date(item.priceDate).toLocaleDateString("it-IT")}`;
+}
+(function () {
+const now = () => new Date().toISOString();
+const baseSave = saveCurrentToArchive;
+saveCurrentToArchive = function (silent) {
+const before = new Map(getArchive().map(x => [String(x.id), x]));
+currentEntryId = currentEntryId || null;
+baseSave(silent);
+const id = String(currentEntryId);
+setArchive(getArchive().map(x => {
+if (String(x.id) !== id) return x;
+const old = before.get(id);
+const priceDate = !x.price ? null : (!old || Number(old.price) !== Number(x.price)) ? now() : old.priceDate || null;
+return { ...x, priceDate };
+}));
+if (currentProduct) renderProduct(currentProduct);
+};
+const baseRender = renderProduct;
+renderProduct = function (p) {
+baseRender(p);
+const host = $("verdictMain");
+if (!host || !p?.code) return;
+getArchive().filter(x => String(x.code) === String(p.code) && x.price).forEach(entry => {
+const box = document.createElement("div");
+box.className = "price-check";
+box.style.cssText = "background:#fff;border:1px solid #ccd;border-radius:10px;padding:10px;margin-bottom:8px";
+box.innerHTML = `<div><b>${esc(entry.store || "Negozio non indicato")}: ${fmtEuro(Number(entry.price))}</b>${priceAge(entry)}</div>
+<button type="button" data-same style="width:100%;padding:10px;margin:6px 0">Il prezzo è ancora questo</button>
+<div style="display:flex;gap:6px"><input type="number" step="0.01" min="0" inputmode="decimal" placeholder="Nuovo prezzo" style="flex:1"><button type="button" data-new>Aggiorna</button></div>`;
+const update = price => {
+setArchive(getArchive().map(x => String(x.id) === String(entry.id) ? { ...x, price, priceDate: now() } : x));
+if ($("priceInput") && ($("storeInput")?.value.trim() || "") === (entry.store || "")) $("priceInput").value = price;
+renderProduct(p);
+};
+box.querySelector("[data-same]").onclick = () => update(entry.price);
+box.querySelector("[data-new]").onclick = () => {
+const v = Number(String(box.querySelector("input").value).replace(",", "."));
+if (v > 0) update(v); else alert("Scrivi il nuovo prezzo.");
+};
+host.appendChild(box);
+});
+};
 })();
