@@ -2604,31 +2604,80 @@ host.appendChild(box);
 };
 })();
 
-/* Pasta, riso e cereali: voto per 100 g. Pesano prima le fibre, poi i carboidrati, le proteine e infine gli zuccheri */
+/* Voto per categoria, sempre sui 100 g */
 (function () {
-const GRAINS = ["pasta", "riso", "cereali in chicco"];
+const CEREALI = ["pasta", "riso", "cereali in chicco", "pane", "cracker e grissini", "cereali da colazione", "pangrattato", "fette biscottate"];
+const LEGUMI = ["ceci", "lenticchie", "fagioli", "piselli"];
 const baseEvaluate = evaluateProduct;
+function category(p, name) {
+const t = typeOfProduct(p), g = resolveGenre(p);
+if (/gallette|solubile|farina|dolcificante|stevia|spezie|origano/.test(name)) return "";
+if (CEREALI.includes(t)) return t === "pasta" || t === "riso" || t === "cereali in chicco" ? "pasta" : "pane";
+if (LEGUMI.includes(t) || /^fave\b/.test(name)) return "legumi";
+if (["yogurt", "kefir", "latte"].includes(t)) return "latte";
+if (t === "bevanda vegetale" || g === "Alternative vegetali") return "vegetale";
+if (t === "olio" || /^olio\b/.test(name)) return "olio";
+if (["tonno", "sardine", "sgombro", "salmone", "uova"].includes(t) || g === "Pesce e prodotti ittici" || /Carne|Salumi/i.test(g)) return "proteine";
+if (g === "Latticini, Formaggi e uova") return "formaggi";
+if (g === "Frutta secca") return "secca";
+if (g === "Dolci, Snack e Colazione") return "dolci";
+if (g === "Bevande") return "bevande";
+if (g === "Conserve e Piatti pronti" || g === "Frutta e Verdura") return "verdure";
+if (g === "Condimenti, Oli e Spezie") return "condimenti";
+return "";
+}
 evaluateProduct = function (p, portion) {
 const ev = baseEvaluate(p, portion);
-const name = `${p?.product_name_it || ""} ${p?.product_name || ""}`.toLowerCase();
-if (!GRAINS.includes(typeOfProduct(p)) || /gallette|solubile|farina/.test(name)) return ev;
+if (!p || p._freshReference || String(p.code || "").startsWith("FRESH_")) return ev;
+const name = `${p.product_name_it || ""} ${p.product_name || ""}`.toLowerCase().trim();
+const cat = category(p, name);
+if (!cat) return ev;
 const n = p.nutriments || {};
 const num = k => n[k] === null || n[k] === undefined || n[k] === "" || !Number.isFinite(Number(n[k])) ? null : Number(n[k]);
-const fiber = num("fiber_100g"), carbs = num("carbohydrates_100g"), protein = num("proteins_100g") ?? 0, sugars = num("sugars_100g") ?? 0;
-if (fiber === null || carbs === null) {
-return { ...ev, rankColor: "grey", rankPoints: 0, rankText: "Dati insufficienti", meritReasons: ["Mancano fibre o carboidrati: copiali dall’etichetta."] };
-}
-const score = Math.max(1, Math.min(100, Math.round(40 + 3 * Math.min(fiber, 15) + 0.6 * (75 - carbs) + 0.3 * protein - 0.5 * sugars)));
-const green = score >= 65;
-return { ...ev, rankColor: green ? "green" : "orange", rankPoints: score,
-rankText: `${green ? "Verde · Favorevole" : "Giallo · Attenzione"} (${score}/100)`,
-meritReasons: [`Per 100 g: fibre ${fiber} g, carboidrati ${carbs} g, proteine ${protein} g, zuccheri ${sugars} g`] };
+let fiber = num("fiber_100g"), carbs = num("carbohydrates_100g"), sugars = num("sugars_100g"), sat = num("saturated-fat_100g"), protein = num("proteins_100g"), salt = num("salt_100g");
+const alcohol = num("alcohol_100g") || 0;
+const need = { pasta: [fiber, carbs], pane: [fiber, carbs], legumi: [fiber, carbs], olio: [sat] }[cat] || [sugars, sat];
+if (!alcohol && need.includes(null)) return { ...ev, rankColor: "grey", rankPoints: 0, rankText: "Dati insufficienti", meritReasons: ["Mancano valori: copiali dall’etichetta."] };
+const note = [];
+if (salt === null && cat !== "olio") note.push("sale non indicato, non valutato");
+const dry = cat === "legumi" && carbs > 30;
+if (dry) { fiber /= 3; carbs /= 3; protein = (protein || 0) / 3; sugars = (sugars || 0) / 3; sat = (sat || 0) / 3; salt = (salt || 0) / 3; note.push("legumi secchi, stimati da cotti"); }
+const f = fiber || 0, c = carbs || 0, s = sugars || 0, a = sat || 0, pr = protein || 0, sl = salt || 0;
+let score = {
+pasta: () => 40 + 3 * Math.min(f, 15) + 0.6 * (75 - c) + 0.3 * pr - 0.5 * s,
+pane: () => 40 + 3 * Math.min(f, 15) + 0.6 * (75 - c) + 0.3 * pr - 0.5 * s - 4 * sl - a,
+legumi: () => 62 + 3 * Math.min(f, 10) + pr - 0.3 * c - s - 8 * sl,
+latte: () => 70 + 1.5 * Math.min(pr, 12) - 3 * Math.max(0, s - 4) - 6 * a - 4 * sl,
+vegetale: () => 70 + 3 * Math.min(pr, 6) - 6 * s - 4 * a - 4 * sl,
+olio: () => /extra ?vergine/.test(name) ? 85 : /oliva/.test(name) ? 70 : Math.min(62, 100 - 3 * a),
+proteine: () => 75 + 0.6 * pr - 4 * a - 8 * sl - s,
+formaggi: () => 80 + 0.5 * pr - 3 * a - 8 * sl - 2 * s,
+secca: () => 60 + 2.5 * Math.min(f, 10) + 0.5 * pr - 1.5 * a - 10 * sl - 2 * s,
+dolci: () => Math.min(s > 10 ? 64 : 100, 65 + 2 * Math.min(f, 10) - 1.5 * s - 1.5 * a - 3 * sl),
+bevande: () => 90 - 8 * s,
+verdure: () => 75 + 3 * Math.min(f, 6) - 2.5 * s - 3 * a - 10 * sl - 0.2 * c,
+condimenti: () => 70 - 3 * a - 6 * sl - 2 * s
+}[cat]();
+if (alcohol > 0.5) score = 10;
+score = Math.max(1, Math.min(100, Math.round(score)));
+const color = score >= 65 ? "green" : score >= 45 ? "orange" : "red";
+const label = { green: "Verde · Favorevole", orange: "Giallo · Attenzione", red: "Rosso · Da limitare" }[color];
+const values = [["fibre", fiber], ["carboidrati", carbs], ["zuccheri", sugars], ["saturi", sat], ["proteine", protein], ["sale", salt]].filter(x => x[1] !== null && x[1] !== undefined).map(x => `${x[0]} ${Math.round(x[1] * 10) / 10} g`).join(", ");
+return { ...ev, rankColor: color, rankPoints: score, rankText: `${label} (${score}/100)`, meritReasons: [`Per 100 g: ${values}`, ...note] };
+};
+/* secchi con secchi, cotti con cotti */
+const baseComparable = areProductsComparable;
+areProductsComparable = function (a, ga, sa, b, gb, sb) {
+if (!baseComparable(a, ga, sa, b, gb, sb)) return false;
+const dry = p => LEGUMI.includes(typeOfProduct(p)) && Number(p.nutriments?.carbohydrates_100g) > 30;
+return dry(a) === dry(b);
 };
 try {
 setArchive(getArchive().map(x => {
-if (!x.raw || !GRAINS.includes(typeOfProduct({ product_name_it: x.name }))) return x;
+if (!x.raw) return x;
 const ev = evaluateProduct(hydrateProductState(x.raw, x, x.code), x.portion || 100);
 return { ...x, rankColor: ev.rankColor, rankPoints: ev.rankPoints, rankText: ev.rankText };
 }));
 } catch (e) { console.warn(e); }
 })();
+
