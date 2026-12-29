@@ -2310,7 +2310,7 @@ const why = ev.rankColor === "grey"
 : `Diabete: ${esc(ev.diabetes.reason)}<br>Fegato: ${esc(ev.liver.reason)}`;
 const alt = document.querySelector("#betterInArchiveBanner .alt-archive-link")?.closest("li")?.textContent;
 const box = $("verdictMain");
-if (box) box.innerHTML = `<div class="verdict ${ev.rankColor}"><strong>${title}</strong>${why}<div class="hint">Calcolato su ${portion} g/ml.</div>${alt ? `<p><b>Dal tuo archivio:</b> ${esc(alt)}</p>` : ""}</div>`;
+if (box) box.innerHTML = `<div class="verdict ${ev.rankColor}"><strong>${title}</strong>${why}<div class="hint">Gli avvisi su diabete e fegato si riferiscono a ${portion} g/ml.</div>${alt ? `<p><b>Dal tuo archivio:</b> ${esc(alt)}</p>` : ""}</div>`;
 const sel = $("genreSelect");
 if (!sel) return;
 sel.innerHTML = SECTION_ORDER.map(g => `<option>${esc(g)}</option>`).join("");
@@ -2669,7 +2669,7 @@ score = Math.max(1, Math.min(100, Math.round(score)));
 const color = score >= 65 ? "green" : score >= 45 ? "orange" : "red";
 const label = { green: "Verde · Favorevole", orange: "Giallo · Attenzione", red: "Rosso · Da limitare" }[color];
 const values = [["fibre", fiber], ["carboidrati", carbs], ["zuccheri", sugars], ["saturi", sat], ["proteine", protein], ["sale", salt]].filter(x => x[1] !== null && x[1] !== undefined).map(x => `${x[0]} ${Math.round(x[1] * 10) / 10} g`).join(", ");
-return { ...ev, rankColor: color, rankPoints: score, rankText: `${label} (${score}/100)`, meritReasons: [`Per 100 g: ${values}`, ...note] };
+return { ...ev, rankColor: color, rankPoints: score, rankText: `${label} (${score}/100)`, meritReasons: ["Voto basato sui valori per 100 g", ...note] };
 };
 /* secchi con secchi, cotti con cotti */
 const baseComparable = areProductsComparable;
@@ -2759,5 +2759,37 @@ const item = getArchive().find(x => String(x.code) === code);
 map[code] = split({ product_name_it: item?.name || "" }, OLD);
 });
 localStorage.setItem(GENRE_KEY, JSON.stringify(map));
+} catch (e) { console.warn(e); }
+})();
+
+/* Caffè, orzo e preparati solubili: sono bevande, contano zuccheri e grassi nella porzione */
+(function () {
+const RE = /^(caff[eè](?![a-z])|orzo\s*(e|&|\+)\s*caff|orzo (solubile|tostato)|cicoria solubile|preparato solubile)/i;
+const nameOf = p => String(p?.product_name_it || p?.product_name || "").trim();
+const baseType = typeOfProduct;
+typeOfProduct = p => RE.test(nameOf(p)) ? "caffè e orzo" : baseType(p);
+const baseEvaluate = evaluateProduct;
+evaluateProduct = function (p, portion) {
+const ev = baseEvaluate(p, portion);
+if (!RE.test(nameOf(p))) return ev;
+const q = Number(portion) || 5;
+const n = p.nutriments || {};
+const has = v => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
+if (!has(n.sugars_100g)) return { ...ev, rankColor: "grey", rankPoints: 0, rankText: "Dati insufficienti", meritReasons: ["Mancano gli zuccheri: copiali dall’etichetta."] };
+const sugar = Number(n.sugars_100g) * q / 100;
+const sat = has(n["saturated-fat_100g"]) ? Number(n["saturated-fat_100g"]) * q / 100 : 0;
+const score = Math.max(1, Math.min(100, Math.round(85 - 8 * sugar - 8 * sat)));
+const color = score >= 65 ? "green" : score >= 45 ? "orange" : "red";
+const label = { green: "Verde · Favorevole", orange: "Giallo · Attenzione", red: "Rosso · Da limitare" }[color];
+const text = `Nella porzione di ${q} g: zuccheri ${Math.round(sugar * 10) / 10} g`;
+const light = { color, label, reason: text + "." };
+return { ...ev, rankColor: color, rankPoints: score, rankText: `${label} (${score}/100)`, diabetes: light, liver: light, meritReasons: [text] };
+};
+try {
+setArchive(getArchive().map(x => {
+if (!x.raw || !RE.test(x.name || "")) return x;
+const ev = evaluateProduct(hydrateProductState(x.raw, x, x.code), x.portion || 5);
+return { ...x, genre: "Bevande", rankColor: ev.rankColor, rankPoints: ev.rankPoints, rankText: ev.rankText };
+}));
 } catch (e) { console.warn(e); }
 })();
