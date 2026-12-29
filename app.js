@@ -1811,7 +1811,7 @@ items.splice(0, items.length, ...sortByChoice(items));
         <thead><tr><th>Parametro</th>${items.map(({ item }, idx) => `<th><span style="display:inline-block;padding:1px 6px;border-radius:999px;background:#0f5132;color:#fff;font-size:0.75rem;margin-bottom:3px">${idx + 1}°</span><br>${esc(item.name)}<br><small class="muted">${esc(item.brand)}${item.store ? ` · ${esc(item.store)}` : ""}</small></th>`).join("")}</tr></thead>
         <tbody>
           <tr><td><b>Punteggio merito</b></td>${items.map(({ ev }) => `<td><span class="badge ${ev.rankColor}">${ev.rankPoints}/100</span></td>`).join("")}</tr>
-          <tr><td><b>Diabete / Fegato</b></td>${items.map(({ ev }) => `<td><span class="dot ${ev.diabetes.color}"></span> ${esc(ev.diabetes.color)} · <span class="dot ${ev.liver.color}"></span> ${esc(ev.liver.color)}</td>`).join("")}</tr>
+          <tr><td><b>Diabete / Fegato</b></td>${items.map(({ ev }) => `<td><span class="dot ${ev.diabetes.color}"></span> ${({green:"verde",orange:"giallo",red:"rosso",grey:"mancano dati"})[ev.diabetes.color]} · <span class="dot ${ev.liver.color}"></span> ${({green:"verde",orange:"giallo",red:"rosso",grey:"mancano dati"})[ev.liver.color]}</td>`).join("")}</tr>
           <tr><td><b>Prezzo (kg/l)</b></td>${items.map(({ item, ev, validPrice, pricePerKg }) => {
             if (validPrice === null) return `<td>—</td>`;
             const unitVal = pricePerKg ?? validPrice;
@@ -2687,3 +2687,16 @@ return { ...x, rankColor: ev.rankColor, rankPoints: ev.rankPoints, rankText: ev.
 } catch (e) { console.warn(e); }
 })();
 
+
+/* Semafori coerenti con il voto: un prodotto rosso non può avere semafori verdi */
+(function () {
+const baseEvaluate = evaluateProduct;
+evaluateProduct = function (p, portion) {
+const ev = baseEvaluate(p, portion);
+if (ev.rankColor !== "red") return ev;
+const soften = light => light?.color === "green"
+? { color: "orange", label: "Giallo · solo in piccola quantità", reason: `Il verde dipendeva dalla porzione di ${portion || 100} g: nel complesso è un prodotto da limitare.` }
+: light;
+return { ...ev, diabetes: soften(ev.diabetes), liver: soften(ev.liver) };
+};
+})();
