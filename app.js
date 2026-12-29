@@ -2741,3 +2741,23 @@ return { ...x, portion: 5, rankColor: ev.rankColor, rankPoints: ev.rankPoints, r
 }));
 } catch (e) { console.warn(e); }
 })();
+
+/* La pasta ha un reparto tutto suo */
+(function () {
+const OLD = "Pasta, pane e derivati", PASTA = "Pasta", BREAD = "Pane, cereali e derivati";
+const split = (p, g) => g !== OLD ? g : ["pasta", "pasta ripiena", "gnocchi"].includes(typeOfProduct(p)) ? PASTA : BREAD;
+const i = SECTION_ORDER.indexOf(OLD);
+if (i >= 0) SECTION_ORDER.splice(i, 1, PASTA, BREAD);
+const baseResolve = resolveGenre;
+resolveGenre = p => split(p, baseResolve(p));
+try {
+setArchive(getArchive().map(x => x.genre === OLD ? { ...x, genre: split({ ...(x.raw || {}), product_name_it: x.name }, OLD) } : x));
+const map = genreMap();
+Object.keys(map).forEach(code => {
+if (map[code] !== OLD) return;
+const item = getArchive().find(x => String(x.code) === code);
+map[code] = split({ product_name_it: item?.name || "" }, OLD);
+});
+localStorage.setItem(GENRE_KEY, JSON.stringify(map));
+} catch (e) { console.warn(e); }
+})();
