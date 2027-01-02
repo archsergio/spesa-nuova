@@ -1587,8 +1587,8 @@ function renderArchive() {
     const prod = hydrateProductState(item.raw, item, item.code);
     const ev = evaluateProduct(prod, item.portion || 100);
     const isFresh = Boolean(item._freshReference || prod?._freshReference || String(item.code || prod?.code || "").startsWith("FRESH_")); const cand = { ...prod, genre: isFresh ? (item.genre || prod?.genre || "Frutta e Verdura") : "", _freshReference: isFresh, code: item.code || prod?.code || "", product_name_it: item.name || prod.product_name_it || "", product_name: item.name || prod.product_name || "", brands: item.brand || prod.brands || "" };
-    const genre = resolveGenre(cand);
-    const subRank = resolveSubGenreRank(genre, cand);
+    const computed = resolveGenre(cand); const genre = computed === "Altro" && item.genre ? item.genre : computed;
+    const subRank = typeOrder(item.name, genre).rank;
     const displayImg = getEffectiveProductImage(prod, item.id) || (item.photoRemoved ? "" : (item.img || ""));
     return { item, prod, ev, genre, subRank, displayImg };
   });
@@ -1646,7 +1646,7 @@ function renderArchive() {
     }</div>`;
     box.innerHTML = navHtml + orderedKeys.map((gName, i) => {
       const entries = groups.get(gName) || [];
-      return `<div id="archiveSec_${i}" style="margin-bottom:16px;scroll-margin-top:12px"><h4 style="margin:0 0 6px">${esc(gName)} (${entries.length})</h4>${entries.map(renderRow).join("")}</div>`;
+      return `<div id="archiveSec_${i}" style="margin-bottom:16px;scroll-margin-top:12px"><h4 style="margin:0 0 6px">${esc(gName)} (${entries.length})</h4>${entries.map((e, n) => typeHead(gName, entries.map(x => x.item.name), n) + renderRow(e)).join("")}</div>`;
     }).join("");
     box.querySelectorAll(".sec-jump-btn").forEach(btn => {
       btn.onclick = () => {
@@ -1854,16 +1854,20 @@ function renderRanking() {
     return { item, ev: evaluateProduct(prod, item.portion || 100), displayImg: getEffectiveProductImage(prod, item.id) || (item.photoRemoved ? "" : (item.img || "")) };
   });
 const genreOf = x => x.item.genre || "Altro";
-const list = [...new Set(all.map(genreOf))].sort().flatMap(g => sortByChoice(all.filter(x => genreOf(x) === g)));
+const list = [...new Set(all.map(genreOf))].sort().flatMap(g => {
+const inGenre = all.filter(x => genreOf(x) === g);
+return [...new Set(inGenre.map(x => typeOrder(x.item.name, g).rank))].sort((a, b) => a - b).flatMap(r => sortByChoice(inGenre.filter(x => typeOrder(x.item.name, g).rank === r)));
+});
   const box = $("rankList");
   if (!box) return;
   if (!list.length) { box.innerHTML = `<p class="muted">Salva almeno un prodotto in Archivio per vedere la classifica.</p>`; return; }
   box.innerHTML = list.map(({ item, ev, displayImg }, idx) => {
 const genre = item.genre || "Altro";
 const first = idx === 0 || (list[idx - 1].item.genre || "Altro") !== genre;
-const pos = list.slice(0, idx + 1).filter(x => (x.item.genre || "Altro") === genre).length;
+const pos = list.slice(0, idx + 1).filter(x => (x.item.genre || "Altro") === genre && typeOrder(x.item.name, genre).rank === typeOrder(item.name, genre).rank).length;
+const names = list.filter(x => (x.item.genre || "Altro") === genre).map(x => x.item.name);
 const unit = unitPriceOf(item.price, item.packWeight);
-return `${first ? `<h3>${esc(genre)}</h3>` : ""}
+return `${first ? `<h3>${esc(genre)}</h3>` : ""}${typeHead(genre, names, list.slice(0, idx).filter(x => (x.item.genre || "Altro") === genre).length)}
     <div class="archive-item">
       <b style="font-size:1.1rem;width:28px">#${pos}</b>
       ${displayImg ? `<img src="${esc(displayImg)}" class="prod-thumb" alt="">` : `<div class="prod-thumb"></div>`}
@@ -2815,7 +2819,10 @@ return /marmellat|confettur|\bmiele\b|dolcific|gocce zero|stevia/.test(n) ? b : 
 const byName = name => {
 const n = String(name || "").toLowerCase();
 if (/^bevanda.*vegetale.*(avena|soia|mandorla|riso)/.test(n)) return "Alternative vegetali";
-if (/^ditaloni/.test(n)) return "Pasta";
+if (/^ditaloni|cap+elletti|ravioli|tortell/.test(n)) return "Pasta";
+if (/^farina|^semola/.test(n)) return "Riso, cereali e farine";
+if (/provolone/.test(n)) return "Formaggi";
+if (/cotechino/.test(n)) return "Carne e Salumi";
 if (/^(orzo\s*(e|&|\+)\s*caff|orzo solubile|caff[eè](?![a-z]))/.test(n)) return "Bevande";
 return "";
 };
@@ -2841,3 +2848,28 @@ localStorage.setItem(GENRE_KEY, JSON.stringify(map));
 setArchive(list.map(x => ({ ...x, genre: map[x.code] || byName(x.name) || splitOld({ product_name_it: x.name }, x.genre) })));
 } catch (e) { console.warn(e); }
 })();
+
+/* Ordine dei tipi dentro ogni reparto: [posizione, etichetta, come riconoscerlo]; conta la prima corrispondenza */
+function typeOrder(name, genre) {
+/* solo i reparti indicati vengono suddivisi */
+const RANGE = { "Pane e sostituti": [1, 4], "Riso, cereali e farine": [6, 9], "Legumi": [10, 16], "Pesce e prodotti ittici": [20, 27], "Latte e kefir": [30, 31], "Formaggi": [40, 45], "Cereali da colazione": [50, 52], "Bevande": [60, 66], "Conserve e Piatti pronti": [70, 78] }[genre];
+const T = typeOrder.list || (typeOrder.list = [
+[9, "Farina e semola", /^farina|semola/], [3, "Pangrattato", /pan ?grattat|pane grattugiato/], [2, "Fette biscottate", /fette biscottate/], [4, "Cracker e grissini", /cracker|grissini|taralli/], [1, "Pane", /^pane?\b|bauletto/],
+[7, "Cous cous", /cous ?cous/], [65, "Orzo e caffè", /orzo.*caff/], [64, "Orzo solubile", /orzo solubile/], [66, "Ginseng e caffè", /ginseng|^caff[eè]/], [6, "Riso", /\briso\b/], [8, "Orzo e farro", /\borzo\b|\bfarro\b/],
+[20, "Tonno", /\btonno\b/], [21, "Sgombro", /sgombr/], [22, "Sardine", /sardin|\bsarde\b/], [23, "Salmone", /salmone/], [24, "Seppioline", /sepp/], [25, "Vongole", /vongol/], [26, "Cozze", /cozz/], [27, "Branzino", /branzino/],
+[10, "Fagioli borlotti", /borlott|bortolott/], [11, "Fagioli cannellini", /cannellin/], [12, "Fagioli", /fagiol/], [13, "Lenticchie", /lenticch/], [14, "Ceci", /\bceci\b/], [15, "Fave", /\bfave\b/], [16, "Piselli", /pisell/],
+[30, "Latte", /\blatte\b(?! di)/], [31, "Kefir", /kefir/],
+[40, "Provolone", /provolone/], [41, "Mozzarella", /mozzarella/], [42, "Stracchino", /stracchino/], [43, "Certosa", /certosa/], [44, "Crescenza", /crescenza/], [45, "Formaggio grattugiato", /grattugiat|grana|parmigiano/],
+[50, "Fiocchi di avena", /fiocchi/], [51, "Muesli", /muesli|m[uü]sli/], [52, "Corn flakes", /corn ?flakes/],
+[61, "Prosecco", /prosecco/], [62, "Birra", /birra/], [60, "Vino", /\bvino\b(?!.*aceto)(?<!aceto di vino)/],
+[70, "Passata", /passata/], [71, "Polpa", /polpa/], [74, "Cetrioli", /cetriol/], [75, "Cipolline", /cipollin/], [76, "Melanzane con peperoni", /melanzan.*peperon|peperon.*melanzan/], [77, "Melanzane", /melanzan/], [78, "Peperoncino", /peperoncino/], [73, "Carciofi", /carciof/], [72, "Olive", /\bolive\b/]
+]);
+const hit = RANGE && T.find(x => x[0] >= RANGE[0] && x[0] <= RANGE[1] && x[2].test(String(name || "").toLowerCase().trim()));
+return hit ? { rank: hit[0], label: hit[1] } : { rank: 999, label: "Altri" };
+}
+/* sottotitolo quando, nel reparto, inizia un nuovo tipo */
+function typeHead(genre, names, n) {
+const t = typeOrder(names[n], genre);
+if (new Set(names.map(x => typeOrder(x, genre).rank)).size < 2 || (n > 0 && typeOrder(names[n - 1], genre).rank === t.rank)) return "";
+return `<div style="margin:10px 0 4px;font-weight:bold;color:#176b55">${esc(t.label)}</div>`;
+}
