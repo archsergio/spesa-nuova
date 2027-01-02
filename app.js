@@ -2616,7 +2616,7 @@ const CEREALI = ["pasta", "riso", "cereali in chicco", "pane", "cracker e grissi
 const LEGUMI = ["ceci", "lenticchie", "fagioli", "piselli"];
 const baseEvaluate = evaluateProduct;
 function category(p, name) {
-const t = typeOfProduct(p), g = resolveGenre(p);
+const t = typeOfProduct(p), g = coarseGenre(resolveGenre(p));
 if (/gallette|solubile|farina|dolcificante|stevia|spezie|origano/.test(name)) return "";
 if (CEREALI.includes(t)) return t === "pasta" || t === "riso" || t === "cereali in chicco" ? "pasta" : "pane";
 if (LEGUMI.includes(t) || /^fave\b/.test(name)) return "legumi";
@@ -2791,5 +2791,53 @@ if (!x.raw || !RE.test(x.name || "")) return x;
 const ev = evaluateProduct(hydrateProductState(x.raw, x, x.code), x.portion || 5);
 return { ...x, genre: "Bevande", rankColor: ev.rankColor, rankPoints: ev.rankPoints, rankText: ev.rankText };
 }));
+} catch (e) { console.warn(e); }
+})();
+
+/* Reparti lunghi divisi in parti più piccole */
+const SUB_GENRES = {
+"Pane, cereali e derivati": ["Pane e sostituti", "Riso, cereali e farine"],
+"Latticini, Formaggi e uova": ["Latte e kefir", "Formaggi", "Uova", "Yogurt e skyr"],
+"Dolci, Snack e Colazione": ["Cereali da colazione", "Marmellate, miele e dolcificanti", "Dolci, snack e cacao"]
+};
+/* il voto continua a ragionare sui reparti di partenza */
+function coarseGenre(g) { return Object.keys(SUB_GENRES).find(k => SUB_GENRES[k].includes(g)) || g; }
+(function () {
+const subGenre = (p, g) => {
+if (!SUB_GENRES[g]) return g;
+const n = `${p?.product_name_it || p?.product_name || ""}`.toLowerCase();
+const [a, b, c, d] = SUB_GENRES[g];
+if (g.startsWith("Pane")) return /farina di|^farina|semola|cous ?cous|\briso\b|farro|\borzo\b|polenta/.test(n) && !/^(pan|pane|fette|crackers|grissini)\b/.test(n) ? b : a;
+if (g.startsWith("Latticini")) return /\buova\b/.test(n) ? c : /yogh?urt|\bskyr\b|kefir|\byomo\b|m[uü]ller|\blatte\b(?! di)/.test(n) && !/mozzarella|formagg/.test(n) ? (/yogh?urt|\bskyr\b|\byomo\b|m[uü]ller/.test(n) ? d : a) : b;
+if (/fiocchi|muesli|m[üu]sli|corn ?flakes|cereali/.test(n)) return a;
+return /marmellat|confettur|\bmiele\b|dolcific|gocce zero|stevia/.test(n) ? b : c;
+};
+const byName = name => {
+const n = String(name || "").toLowerCase();
+if (/^bevanda.*vegetale.*(avena|soia|mandorla|riso)/.test(n)) return "Alternative vegetali";
+if (/^ditaloni/.test(n)) return "Pasta";
+if (/^(orzo\s*(e|&|\+)\s*caff|orzo solubile|caff[eè](?![a-z]))/.test(n)) return "Bevande";
+return "";
+};
+Object.entries(SUB_GENRES).forEach(([old, parts]) => {
+const i = SECTION_ORDER.indexOf(old);
+if (i >= 0) SECTION_ORDER.splice(i, 1, ...parts);
+});
+const splitOld = (p, g) => subGenre(p, g === "Latte, yogurt e kefir" ? "Latticini, Formaggi e uova" : g);
+const baseResolve = resolveGenre;
+resolveGenre = p => {
+const manual = genreMap()[p?.code];
+if (manual) return splitOld(p, manual);
+return byName(p?.product_name_it || p?.product_name) || subGenre(p, baseResolve(p));
+};
+try {
+const map = genreMap();
+const list = getArchive();
+Object.keys(map).forEach(code => {
+const item = list.find(x => String(x.code) === code);
+map[code] = splitOld({ product_name_it: item?.name }, map[code]);
+});
+localStorage.setItem(GENRE_KEY, JSON.stringify(map));
+setArchive(list.map(x => ({ ...x, genre: map[x.code] || byName(x.name) || splitOld({ product_name_it: x.name }, x.genre) })));
 } catch (e) { console.warn(e); }
 })();
